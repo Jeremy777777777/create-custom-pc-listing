@@ -124,12 +124,13 @@ class ImageFactUpdates(unittest.TestCase):
                    {'id':policy['productsFolderId'],'name':'20_PRODUCTS','parents':[policy['projectFolderId']]},
                    {'id':'p','name':'TEST-PC','parents':[policy['productsFolderId']]},
                    {'id':'images','name':'02_IMAGES','parents':['p']},
+                   {'id':'custom','name':'customization','parents':['images']},
                    {'id':'research','name':'03_RESEARCH','parents':['p']},
                    {'id':'final','name':'FINAL','parents':['research']}]
             for n in nodes:n.update(mimeType=context.FOLDER,readBackAtUtc=stamp)
             rows=[];screens={};dest={}
             for i,row in enumerate(plan['files']):
-                name=row['relativePath'];dest[name]='images' if name==sf.MAIN else 'final'
+                name=row['relativePath'];dest[name]='custom' if name==sf.MAIN else 'final'
                 if name!=sf.MAIN:screens[name]=privacy.screen_file(p/name,serials_used=False)
                 else:screens[name]={'state':'DELIVERY_PRIVACY_SCREEN_PASS','inputSha256':row['sha256'],'manualReviewRequired':False,'serialInventoryDeclared':False}
                 rows.append({'relativePath':name,'id':'synthetic-file-'+str(i),'name':name,'parents':[dest[name]],'mimeType':row['mimeType'],

@@ -3,9 +3,11 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 from datetime import datetime, timezone
+from listing_mode import CUSTOM
 from observation_time import utc
 
 ROOT = Path(__file__).resolve().parents[1]
+STORAGE_POLICY = ROOT/'assets/delivery-storage.json'
 FOLDER = 'application/vnd.google-apps.folder'
 ROLES = {'RESEARCH': ('03_RESEARCH', 'FINAL'), 'LISTING': ('01_LISTING',),
          'IMAGE': ('02_IMAGES',), 'QA': ('04_QA',), 'SOURCE': ('90_SOURCE',)}
@@ -54,8 +56,15 @@ def source_parent(nodes, root, relative):
     return parent
 
 
-def validate(upload_plan, destinations, context):
-    policy = json.loads((ROOT/'assets/delivery-storage.json').read_text(encoding='utf-8'))
+def image_folder_parts(policy, listing_mode):
+    root = (policy['sections']['images'],)
+    if listing_mode == CUSTOM:
+        return (*root, policy['imageVariantFolders']['customization'])
+    return root
+
+
+def validate(upload_plan, destinations, context, *, listing_mode=CUSTOM):
+    policy = json.loads(STORAGE_POLICY.read_text(encoding='utf-8'))
     product_id = upload_plan['productId']
     if context.get('productId') != product_id:
         raise ValueError('Destination context product mismatch')
@@ -79,6 +88,9 @@ def validate(upload_plan, destinations, context):
         raise ValueError('Every planned file requires a role and current privacy screen')
     if not isinstance(context.get('serialsUsed'), bool):
         raise ValueError('Run serial-use declaration required')
+    image_parts = image_folder_parts(policy, listing_mode)
+    if 'imageFolderPath' in upload_plan and upload_plan['imageFolderPath'] != '/'.join(image_parts):
+        raise ValueError('Planned image folder differs from the current delivery route')
     for row in upload_plan['files']:
         name = row['relativePath']
         relative = PurePosixPath(name)
@@ -99,7 +111,7 @@ def validate(upload_plan, destinations, context):
         if len(relative.parts) > 1 and expected and role != 'SOURCE':
             raise ValueError('Nested canonical names must be supporting SOURCE files')
         parent = products[0]['id']
-        for section in ROLES[role]:
+        for section in image_parts if role == 'IMAGE' else ROLES[role]:
             hits = [n for n in nodes.values() if n['name'] == section and parent in n.get('parents', [])]
             if len(hits) != 1:
                 raise ValueError('Missing/ambiguous role folder chain')

@@ -85,8 +85,9 @@ class ProductionRevisionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Canonical file role'):
                 drive.verify(product, plan, remote, destinations, ctx)
             ctx['folders'].append({**ctx['folders'][-1], 'id': 'images', 'name': '02_IMAGES'})
+            ctx['folders'].append({**ctx['folders'][-1], 'id': 'custom', 'name': 'customization', 'parents': ['images']})
             ctx['fileRoles']['PT01.png'] = 'IMAGE'
-            destinations['PT01.png'] = 'images'; remote['files'][0]['parents'] = ['images']
+            destinations['PT01.png'] = 'custom'; remote['files'][0]['parents'] = ['custom']
             self.assertEqual(drive.verify(product, plan, remote, destinations, ctx)['deliveryState'], 'DRIVE_DELIVERY_VERIFIED')
 
     def legacy_fixture(self):

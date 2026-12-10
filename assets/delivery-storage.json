@@ -16,6 +16,10 @@
     "reviews": "04_QA",
     "sources": "90_SOURCE"
   },
+  "imageVariantFolders": {
+    "customization": "customization",
+    "originalBrand": "brand"
+  },
   "githubRole": "WORKFLOW_CODE_RULES_TEMPLATES_TESTS",
   "newProductOutputsToGitHub": false,
   "preserveHistoricalGitHubFiles": true,

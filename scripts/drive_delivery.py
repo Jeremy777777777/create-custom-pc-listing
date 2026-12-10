@@ -9,6 +9,7 @@ import mimetypes
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse
+from listing_mode import resolve as resolve_listing_mode
 from observation_time import utc
 
 
@@ -38,14 +39,24 @@ def entry(product, relative):
             'md5': hashlib.md5(data).hexdigest()}
 
 
+def product_listing_mode(product):
+    facts = Path(product)/'product-facts.json'
+    return resolve_listing_mode(read(facts) if facts.is_file() else {})
+
+
 def plan(product, run_id, files):
     if not run_id.strip() or not files or len({f.casefold() for f in files}) != len(files):
         raise ValueError('Unique explicit files and a run ID required')
-    return {'schemaVersion': '1.0', 'artifactRole': 'DRIVE_UPLOAD_PLAN',
+    result = {'schemaVersion': '1.0', 'artifactRole': 'DRIVE_UPLOAD_PLAN',
             'productId': Path(product).resolve().name, 'runId': run_id,
             'createdAtUtc': datetime.now(timezone.utc).isoformat(),
             'state': 'AWAITING_DRIVE_UPLOAD',
             'files': [entry(product, f) for f in files]}
+    from gallery_engine import NAMES
+    if set(NAMES).intersection(files):
+        from delivery_context import STORAGE_POLICY, image_folder_parts
+        result['imageFolderPath'] = '/'.join(image_folder_parts(read(STORAGE_POLICY), product_listing_mode(product)))
+    return result
 
 
 def verify(product, upload_plan, readbacks, destinations, context=None):
@@ -89,7 +100,10 @@ def verify(product, upload_plan, readbacks, destinations, context=None):
     context_result = None
     if context is not None:
         from delivery_context import validate
-        context_result = validate(upload_plan, destinations, context)
+        if 'IMAGE' in context.get('fileRoles', {}).values():
+            context_result = validate(upload_plan, destinations, context, listing_mode=product_listing_mode(product))
+        else:
+            context_result = validate(upload_plan, destinations, context)
     return {'schemaVersion': '1.1', 'artifactRole': 'DRIVE_DELIVERY_RECEIPT',
             'productId': upload_plan['productId'], 'runId': upload_plan['runId'],
             'deliveryState': 'DRIVE_DELIVERY_VERIFIED' if context_result else 'DRIVE_BYTES_MATCHED_CONTEXT_UNCHECKED',

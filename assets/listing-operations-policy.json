@@ -70,6 +70,8 @@
     "standardSections": [
       "01_LISTING",
       "02_IMAGES",
+      "02_IMAGES/brand",
+      "02_IMAGES/customization",
       "03_RESEARCH",
       "03_RESEARCH/FINAL",
       "04_QA",
