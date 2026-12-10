@@ -33,6 +33,8 @@ For customized products, follow [the dedicated PT05 choice-page design](universa
 
 ## Shared production method
 
+Before writing picture prompts, look up the [shared image reference library](listing-image-reference-library.md) by Business or Gaming and by the requested slot. Record the example and the design decision it informs. Use the exact target model’s verified images and confirmed specification data to build the artwork.
+
 1. Observe current product facts, applicable ledger, exact source assets, style approval and current Drive versions. Plan the actual buyer-facing claims before rendering; record their fact IDs, scope and qualifiers. Omit unresolved claims rather than inventing content to fill space.
 2. Reuse applicable originals from the [universal brand library](reusable-brand-assets.md). Download and register a missing genuine asset once, then reuse it. Keep component family/tier and software edition/applicability distinct. The user's brand-authorization assertion is already recorded.
 3. Separate artwork layers: exact hardware/native detail crops; original scene or screen art where needed; final English text; original OEM/chip/OS/software marks. Use image generation for original scenes, faithful candidate imagery and Gaming v2 dimensional technical/task concepts or full-page proposals, then freeze reviewed layers. Reject invented keys, chassis, connectors or generated final brand lettering. Source hardware pixels are preferred when candidate fidelity cannot be established.

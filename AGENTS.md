@@ -30,6 +30,8 @@ Read [the current execution router](references/current-workflow.md), [SKILL.md](
 
 ## Images
 
+- Before designing, use the [shared image reference library](references/listing-image-reference-library.md). Find matches by Business or Gaming and then the image slot. Use the target SKU’s real imagery and verified facts for the final image.
+
 - Start with [universal production](references/universal-image-production.md), then only the matching branch listed in the current router. Business, Gaming and Mini PC are distinct visual systems.
 - Business MAIN follows [daylight photographic hierarchy](references/business-daylight-enhanced-main.md); supporting images follow [information design](references/business-laptop-information-design.md) and [subject-first actual-view planning](references/business-laptop-reference-adaptation.md). PT01-PT08 use a full front at most once; customized PT05 is product-free.
 - Gaming MAIN follows [approved art/brand hierarchy](references/gaming-enhanced-main-approved-layout.md); PT follows [visual explanation](references/gaming-visual-explanation.md). Integrate an original subordinate OEM mark into a meaningful brand/identity/header area, with actual content protection. Run gaming_visual_plan.py before new Gaming PT generation.
