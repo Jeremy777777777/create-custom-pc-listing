@@ -22,7 +22,7 @@
 | 单独 FCC 查询 | [FCC／ERP 库存](fcc-research-workflow.md)，独立于 Listing 研究／图片 |
 | 定制文案／内存研究 | [Customization](customization-options-policy.md)、[文案格式](listing-style-guide.md) |
 | MegaPC 自有品牌 | [独立自有品牌分支](megapc-own-brand-mini-pc.md) |
-| 图片参考查找／新增 | [共享图片参考库](listing-image-reference-library.md)，先按 Business 或 Gaming，再按图位筛选。新增后核对 Drive 与两个 GitHub 目录。 |
+| 图片参考查找／新增 | [共享图片参考库](listing-image-reference-library.md)，依次按 Business 或 Gaming、台式机或笔记本、图位筛选。新增后核对 Drive 与两个 GitHub 目录。 |
 | 所有客户可见文字 | [统一客户文案规则](customer-facing-image-content.md) |
 | Business 主图 | [日光办公主图](business-daylight-enhanced-main.md)；先匹配商品当前图集 |
 | Business 附图 | [信息设计](business-laptop-information-design.md)、[主体优先分镜](business-laptop-reference-adaptation.md) |
