@@ -33,7 +33,7 @@ For customized products, follow [the dedicated PT05 choice-page design](universa
 
 ## Shared production method
 
-Before writing picture prompts, look up the [shared image reference library](listing-image-reference-library.md) by Business or Gaming, then desktop or laptop, then the requested slot. Record the example and the design decision it informs. Use the exact target model’s verified images and confirmed specification data to build the artwork.
+Before writing picture prompts, look up the [shared image reference library](listing-image-reference-library.md) by Business or Gaming, then desktop or laptop, then the requested slot. For each target product, rank recommended-brand examples first and retain useful cross-brand options. Record the example, source product and the design decision it informs, including adaptations needed for cross-brand references. Use the exact target model’s verified images and confirmed specification data to build the artwork.
 
 1. Observe current product facts, applicable ledger, exact source assets, style approval and current Drive versions. Plan the actual buyer-facing claims before rendering; record their fact IDs, scope and qualifiers. Omit unresolved claims rather than inventing content to fill space.
 2. Reuse applicable originals from the [universal brand library](reusable-brand-assets.md). Download and register a missing genuine asset once, then reuse it. Keep component family/tier and software edition/applicability distinct. The user's brand-authorization assertion is already recorded.
