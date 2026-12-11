@@ -38,6 +38,8 @@ All 11 final images meet the Amazon-based size policy below, using sRGB and high
 | PT07.png | Business Laptop: coherent remaining mobility/collaboration question with related verified proof; other generic series use an unused verified value. No seller warranty/service advertising |
 | PT08.png | Physical port map and accurate connectivity, no external devices |
 
+For convertible and verified 180° lay-flat laptops, apply the [hinge posture rule](main-image-badges.md#show-the-laptops-verified-hinge-range) across all three MAIN slots. Show the supported position on the whole laptop. MAIN-STRICT uses the clearest product-only angle, and Enhanced Front may use enough offset or elevation to show the hinge clearly.
+
 Laptop PT08 shows both actual sides where both contain ports, with leaders ending on real connector openings and exact type/count/function labels. Do not use generic icons as a substitute for physical views. For other form factors show relevant front/back surfaces. Missing official reference evidence for the visible angle/details blocks that specific output. AI may faithfully reproduce a supported view under faithful-product-reproduction.md; do not generate plausible unseen hardware.
 
 ## Screen and brand controls
@@ -45,6 +47,8 @@ Laptop PT08 shows both actual sides where both contain ports, with leaders endin
 ### Enhanced MAIN boundaries
 
 Apply the [graphics-first Main Image rule](main-image-badges.md) to verified selling points in both enhanced candidates. Prefer an applicable genuine component or OS badge or a reusable original feature icon, with short labels for exact model names, numbers and ambiguous features.
+
+For a supported folding or lay-flat pose, adapt both enhanced compositions to the [hinge posture rule](main-image-badges.md#show-the-laptops-verified-hinge-range). Show the pose in the hardware and use any corresponding LCD-contained graphic to reinforce it.
 
 Business front defaults to lockup and angle to package; distinct modes may swap for safe fit. Gaming integrated-display MAIN follows its current compact original Windows identity; Student/General retain package on both. Use approved fixed assets or documented deterministic lockup crop containing mark plus full Windows 11 Pro text; never generated or retyped approximations. Each asset appears once, full aspect ratio, entirely LCD-contained including its glow/shadow. Background remains continuous with no placeholder rectangle. The [approved Business daylight MAIN](business-daylight-enhanced-main.md) permits a restrained LCD-contained navy bottom fade and a recorded, visually checked alpha derivative of the original Windows 11 Pro lockup, preserving original RGB and complete mark/edition; do not force an opaque original background rectangle or redraw the lettering. PT01 and MAIN-STRICT contain none; Business PT03 may use one OS-line lockup.
 

@@ -76,12 +76,12 @@
       "sourceBindings": [
         {
           "path": "references/main-image-badges.md",
-          "sha256": "c540c6576057c710188d8ab3df655aa56ba99753992d46771c50e9889f8e6cab"
+          "sha256": "c3f6cadd809d116b73d731a10afc94fca752df1550b4ebcf1f268c00685550e5"
         },
         {
           "path": "references/image-spec.md",
           "section": "### Enhanced MAIN boundaries",
-          "sha256": "a55b1d67b900fdb07676c312231e708ad9e1dbf63674863eb6df99b621d0c91c"
+          "sha256": "4f7b4395d4eca5f2ac8411c5e0291e37eeed36ae7ec67c6f32f7d0d6b24c43cc"
         }
       ]
     },

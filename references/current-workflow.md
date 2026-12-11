@@ -25,6 +25,7 @@
 | 图片参考查找／新增 | [共享图片参考库](listing-image-reference-library.md)，按 Business 或 Gaming、台式机或笔记本和图位筛选，品牌推荐用来排序，跨品牌参考仍可用于做图与审阅。图库变更后核对 Drive 与两个 GitHub 目录。 |
 | 所有客户可见文字 | [统一客户文案规则](customer-facing-image-content.md) |
 | 两个加强主图的 Logo、Badge 与功能图标 | [主图优先使用图形说明已核实特征](main-image-badges.md) |
+| 可翻折笔记本三张主图 | [按实际铰链角度展示翻折或平放姿态](main-image-badges.md#show-the-laptops-verified-hinge-range) |
 | Business 主图 | [日光办公主图](business-daylight-enhanced-main.md)；先匹配商品当前图集 |
 | Business 附图 | [信息设计](business-laptop-information-design.md)、[主体优先分镜](business-laptop-reference-adaptation.md) |
 | Gaming 主图 | [已认可的画面／品牌层级](gaming-enhanced-main-approved-layout.md) |
