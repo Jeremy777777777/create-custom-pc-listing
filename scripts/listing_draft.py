@@ -161,8 +161,20 @@ def _context(product, template):
     return data, projected
 
 
+def workflow_revision():
+    if (ROOT / ".git").exists():
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    version = ROOT / "WORKFLOW_VERSION.json"
+    if not version.is_file():
+        raise ValueError("Use a Git checkout or the verified Drive workflow snapshot with WORKFLOW_VERSION.json")
+    revision = read(version).get("commit")
+    if not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("The Drive workflow version must record a full Git commit SHA")
+    return revision
+
+
 def _inputs(product, template, generation_sha=None):
-    revision = generation_sha or subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    revision = generation_sha or workflow_revision()
     if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{40}', revision):
         raise ValueError('Actual generation workflow SHA required')
     return {'workflowSha': revision, 'template': digest(template), **{n: digest(Path(product)/n) for n in
@@ -264,7 +276,7 @@ def verify(product, template=None):
             'files': sorted([*expected, REPORT]), 'fieldCount': len(projected),
             'readiness': report['readiness'], 'deliveryState': 'NOT_VERIFIED_BY_THIS_CHECK',
             'publicationStatus': 'NOT_EXECUTED', 'generationWorkflowSha': generation_sha,
-            'verificationWorkflowSha': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()}
+            'verificationWorkflowSha': workflow_revision()}
 
 
 def _revision_file(product, name):

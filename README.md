@@ -1,5 +1,7 @@
 # MegaPC Custom PC listing and image workflow
 
+[本地输入与交付](LOCAL_RUN.md) · 从 GitHub 检出或从已核对的 Drive 工作流版本开始。
+
 FCC research is an independently requested `FCC_LOOKUP_ONLY` task. Follow [standalone FCC / ERP inventory](references/fcc-research-workflow.md). Do not research or store FCC identifiers, candidates, raw serials or lookup evidence in new Listing Research / Draft workbooks. Other product-attribute and serial-first research remains required.
 
 Start with [the current execution router](references/current-workflow.md). It selects research/copy, Business/Gaming/Mini PC images, single-image review and scoped delivery. Current GitHub → Drive synchronization is manual through connected tools; new runs use scripts/workflow_run.py for CONNECTOR, LOCAL, BROWSER or MIXED execution.
@@ -22,7 +24,7 @@ The workflow produces research and base-configuration listing workbooks, plus an
 
 ## Active files
 
-Workflow changes follow [GitHub → Drive synchronization](references/github-drive-sync.md): every push creates a commit backup; validated current main updates Drive's current workflow pointer. Each product generation records the workflow SHA and checks its actual Drive sync receipt. Initial activation requires the documented GitHub Actions Secrets; missing authorization is reported as blocked.
+Workflow changes follow [GitHub → Drive synchronization](references/github-drive-sync.md). The current Drive source is maintained with verified manual updates. Each product generation records the workflow SHA and checks its actual Drive sync receipt. Initial activation requires the documented GitHub Actions Secrets; missing authorization is reported as blocked.
 
 | Purpose | Entry |
 | --- | --- |
