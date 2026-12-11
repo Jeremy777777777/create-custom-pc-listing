@@ -75,9 +75,13 @@
       "boundary": "Applicable actual LCD/desktop safe zone; strict MAIN product-only",
       "sourceBindings": [
         {
+          "path": "references/main-image-badges.md",
+          "sha256": "c540c6576057c710188d8ab3df655aa56ba99753992d46771c50e9889f8e6cab"
+        },
+        {
           "path": "references/image-spec.md",
           "section": "### Enhanced MAIN boundaries",
-          "sha256": "d7dd73a0b94f5f66b956dee3e478f8544a12fe083367a2ffc583f6cae515d475"
+          "sha256": "a55b1d67b900fdb07676c312231e708ad9e1dbf63674863eb6df99b621d0c91c"
         }
       ]
     },

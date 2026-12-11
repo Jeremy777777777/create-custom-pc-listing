@@ -71,6 +71,13 @@ def eligible(asset, context):
         elif key == "software":
             if expected not in context.get("verifiedSoftwareEntitlements", []):
                 return False
+        elif key == "feature":
+            verified = context.get("verifiedFeatures")
+            if not isinstance(verified, list) or expected not in verified:
+                return False
+        elif isinstance(expected, list):
+            if context.get(key) not in expected:
+                return False
         elif context.get(key) != expected:
             return False
     return bool(match)

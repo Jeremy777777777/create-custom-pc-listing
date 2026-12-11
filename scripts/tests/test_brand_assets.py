@@ -27,6 +27,27 @@ class BrandAssetsTests(unittest.TestCase):
         self.assertFalse(b.eligible(a, {"osEdition": "Windows 11 Home"}))
         self.assertTrue(b.eligible(a, {"osEdition": "Windows 11 Pro"}))
 
+    def test_feature_icon_requires_explicit_verified_feature(self):
+        a = {"match": {"feature": "flip-360"}}
+        self.assertTrue(b.eligible(a, {"verifiedFeatures": ["flip-360", "touchscreen"]}))
+        self.assertFalse(b.eligible(a, {"verifiedFeatures": ["touchscreen", "pen-input"]}))
+        self.assertFalse(b.eligible(a, {"verifiedFeatures": "flip-360"}))
+        self.assertFalse(b.eligible(a, {"verifiedFeatures": None}))
+        self.assertFalse(b.eligible(a, {"feature": "flip-360"}))
+
+    def test_combo_badge_requires_matching_cpu_and_gpu(self):
+        a = {"match": {"cpuModel": "Ryzen AI 9 465", "gpuModel": "Radeon 880M"}}
+        self.assertTrue(b.eligible(a, {"cpuModel": "Ryzen AI 9 465", "gpuModel": "Radeon 880M"}))
+        self.assertFalse(b.eligible(a, {"cpuModel": "Ryzen AI 9 465"}))
+        self.assertFalse(b.eligible(a, {"cpuModel": "Ryzen AI 9 465", "gpuModel": "Radeon 890M"}))
+
+    def test_series_badge_matches_only_the_declared_series(self):
+        a = {"match": {"cpuBrand": "Intel", "cpuTier": "9", "cpuSeries": ["1", "2"]}}
+        self.assertTrue(b.eligible(a, {"cpuBrand": "Intel", "cpuTier": "9", "cpuSeries": "1"}))
+        self.assertTrue(b.eligible(a, {"cpuBrand": "Intel", "cpuTier": "9", "cpuSeries": "2"}))
+        self.assertFalse(b.eligible(a, {"cpuBrand": "Intel", "cpuTier": "9", "cpuSeries": "3"}))
+        self.assertFalse(b.eligible(a, {"cpuBrand": "Intel", "cpuTier": "9"}))
+
     def test_corrupted_master_and_escaping_path_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "master.svg"
