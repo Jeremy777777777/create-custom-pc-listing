@@ -1,0 +1,17 @@
+{
+  "project": "Customization",
+  "deliveryFolder": "02_IMAGES/customization",
+  "configurations": {
+    "seller": {
+      "allowedFactScopes": ["shared", "sold", "option"],
+      "fixedRoles": {
+        "PT03.png": "base-configuration",
+        "PT05.png": "customization-options"
+      }
+    },
+    "own-brand": {
+      "allowedFactScopes": ["shared", "sold"],
+      "fixedRoles": {}
+    }
+  }
+}

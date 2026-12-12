@@ -23,6 +23,7 @@
 | 定制文案／内存研究 | [Customization](customization-options-policy.md)、[文案格式](listing-style-guide.md) |
 | MegaPC 自有品牌 | [独立自有品牌分支](megapc-own-brand-mini-pc.md) |
 | 图片参考查找／新增 | [共享图片参考库](listing-image-reference-library.md)，按 Business 或 Gaming、台式机或笔记本和图位筛选，品牌推荐用来排序，跨品牌参考仍可用于做图与审阅。图库变更后核对 Drive 与两个 GitHub 目录。 |
+| 逐张出图计划 | [自动选参考与出图计划](listing-gallery-plan.md)，读取当前产品及本项目配置，为请求的图位生成参考、制作方式与验收记录。 |
 | 所有客户可见文字 | [统一客户文案规则](customer-facing-image-content.md) |
 | 两个加强主图的 Logo、Badge 与功能图标 | [主图优先使用图形说明已核实特征](main-image-badges.md) |
 | 可翻折笔记本三张主图 | [按实际铰链角度展示翻折或平放姿态](main-image-badges.md#show-the-laptops-verified-hinge-range) |
@@ -45,7 +46,7 @@
 1. 读取当前商品事实、现有完成状态、请求范围和实际来源，记录 GitHub SHA。规则以 GitHub 为维护源；Drive 保留可读副本和商品成果。
 2. 确认已认可的样式／图片。已有用户授权直接引用，不重复确认。风格改变时先保存旧 Drive 基线，再把真实用户认可整理为本阶段输入；冻结的是这些明确声明的阶段输入，不谎称旧 Drive 已被更新。
 3. 用 production_guard.py capture 冻结本次文件范围、实际输入和独立保留的摘要。预览、正式生产和后续变更使用关联阶段，不事后扩充原合同。
-4. 生成／改动所需图层，统一检查客户可见文案，复核真实图片。保存可复现素材和原始品牌记录。
+4. 图片任务先运行 [逐张出图计划](listing-gallery-plan.md)，把选定的视觉参考用于对应系列的简报，再生成／改动所需图层。统一检查客户可见文案，复核实际图片，保存可复现素材与原始品牌记录。
 5. 使用下述新运行工具记录实际执行，调用生产验收及 drive_delivery.py plan 准备明确的文件清单。
 6. 通过连接器按已知原 ID 替换已授权文件，先保留旧版本；新文件放实际角色目录。不改变共享权限。
 7. 读回真实字节／校验值和父目录，使用 drive_delivery.py verify。记录实际完成范围、未载入槽位及各张审核状态，再清理已验证的本次缓存。

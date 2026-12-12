@@ -19,6 +19,8 @@ python scripts/listing_draft.py verify --product "<input folder>"
 
 `build` 在产品工作目录生成 Research Review、Listing Draft、两份核对摘要、候选说明和版本清单。图片任务使用适用的生产与验收步骤，将本地图稿与证据留在同一专用工作目录。根据已验证的范围交付 [对应的 Drive 角色目录](references/google-drive-delivery.md)。
 
+图片任务先按 [逐张出图计划](references/listing-gallery-plan.md) 准备产品 brief。用 `python scripts/listing_gallery_plan.py --brief <gallery-brief.json> --output <gallery-plan.json>` 为本次图位自动选参考，再进入对应系列的制作与验收。
+
 ## 最终交付到公司 Drive
 
 本地执行可以在没有 Drive 登录的环境中完成。需要正式交付时，由已有公司 Drive 连接的执行者上传本次成果，按项目的产品目录和角色保存，读回核对文件名、字节哈希和父目录，再返回 Drive 链接。上传核对成功后清理本次专用临时目录中的下载和生成副本。保留使用者提供的原始输入、原版模板和日常项目目录。上传失败时保留本次待交付文件以便重试。

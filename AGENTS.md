@@ -30,6 +30,7 @@ Read [the current execution router](references/current-workflow.md), [SKILL.md](
 
 ## Images
 
+- Before generating new or revised slots, build the [per-image gallery plan](references/listing-gallery-plan.md) using the exact product evidence, this project's configuration and the actual request scope. Feed the selected visual references into the applicable Business, Gaming or Mini PC brief and retain the existing series checks.
 - Before designing, use the [shared image reference library](references/listing-image-reference-library.md). Find matches by Business or Gaming, desktop or laptop, and the image slot. Rank by target-brand recommendation and retain suitable cross-brand references. Use the target SKU’s real imagery and verified facts for the final image.
 - For [batch Amazon reference intake](references/listing-image-reference-library.md#批量收录-amazon-链接), classify each link independently by use, source brand, and computer type. Pause only the ASIN groups with duplicates for the user's decision, and keep archiving and synchronizing the other groups.
 
