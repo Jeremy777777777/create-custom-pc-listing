@@ -31,6 +31,7 @@ Read [the current execution router](references/current-workflow.md), [SKILL.md](
 ## Images
 
 - Before designing, use the [shared image reference library](references/listing-image-reference-library.md). Find matches by Business or Gaming, desktop or laptop, and the image slot. Rank by target-brand recommendation and retain suitable cross-brand references. Use the target SKU’s real imagery and verified facts for the final image.
+- For [batch Amazon reference intake](references/listing-image-reference-library.md#批量收录-amazon-链接), classify each link independently by use, source brand, and computer type. Pause only the ASIN groups with duplicates for the user's decision, and keep archiving and synchronizing the other groups.
 
 - Start with [universal production](references/universal-image-production.md), then only the matching branch listed in the current router. Business, Gaming and Mini PC are distinct visual systems.
 - Follow [graphics-first Main Image features](references/main-image-badges.md) for both enhanced angles. Select genuine component or OS badges and original function icons from the shared library. Use short text for exact specifications and when a graphic would be ambiguous.
