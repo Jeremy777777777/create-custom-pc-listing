@@ -42,7 +42,9 @@ Apply [research operations preflight](references/research-operations-preflight.m
 
 ### Workflow version and Drive synchronization
 
-Apply [manual GitHub → Drive synchronization](references/github-drive-sync.md). Record the exact committed workflow SHA and actual changed-files backup receipt. Test/commit/push, then manually archive/update/read back the corresponding Drive files. Manual mode does not require runner credentials, a full snapshot or CURRENT.json. Keep product delivery separate; do not claim automatic/full synchronization from a scoped backup.
+Read the live [Drive 图片索引](references/listing-image-reference-library.md) for each gallery plan and review. Report access or validation failures and pause reference selection. Use a fallback only after a successful search finds no suitable match. [Image reference intake](references/listing-image-reference-library.md#批量收录-amazon-链接) updates only Drive ASIN folders, the index and the source register. Reuse links for duplicates and preserve each source position once. Skip GitHub entirely for intake.
+
+For workflow changes, apply [manual GitHub → Drive synchronization](references/github-drive-sync.md). Record the exact committed workflow SHA and actual changed-files backup receipt. Test/commit/push, then manually archive/update/read back the corresponding Drive files. Manual mode does not require runner credentials, a full snapshot or CURRENT.json. Keep product delivery separate; do not claim automatic/full synchronization from a scoped backup.
 
 ### Python / Jupyter execution preference
 

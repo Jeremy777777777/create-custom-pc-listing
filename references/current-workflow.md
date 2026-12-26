@@ -22,7 +22,8 @@
 | 单独 FCC 查询 | [FCC／ERP 库存](fcc-research-workflow.md)，独立于 Listing 研究／图片 |
 | 定制文案／内存研究 | [Customization](customization-options-policy.md)、[文案格式](listing-style-guide.md) |
 | MegaPC 自有品牌 | [独立自有品牌分支](megapc-own-brand-mini-pc.md) |
-| 图片参考查找／新增 | [共享图片参考库](listing-image-reference-library.md)，按 Business 或 Gaming、台式机或笔记本和图位筛选，品牌推荐用来排序，跨品牌参考仍可用于做图与审阅。图库变更后核对 Drive 与两个 GitHub 目录。 |
+| 图片参考查找 | 制作和审阅每次直接读 Drive [图片索引](listing-image-reference-library.md)，按用途、机型及图位筛选，品牌推荐用于排序，保留跨品牌参考。读取或校验失败时暂停选图并报告原因。仅在成功查询且无合适匹配时采用替代方案。 |
+| [收录图片](listing-image-reference-library.md#批量收录-amazon-链接) | 只更新并核验 Drive 的 ASIN 文件夹、图片索引和来源登记。重复图片共用链接，保留各来源的图序，已有图位不重复添加。无需查阅或更新 GitHub，也不进入商品生产或规则同步流程。 |
 | 逐张出图计划 | [自动选参考与出图计划](listing-gallery-plan.md)，读取当前产品及本项目配置，为请求的图位生成参考、制作方式与验收记录。 |
 | 所有客户可见文字 | [统一客户文案规则](customer-facing-image-content.md) |
 | 两个加强主图的 Logo、Badge 与功能图标 | [主图优先使用图形说明已核实特征](main-image-badges.md) |
