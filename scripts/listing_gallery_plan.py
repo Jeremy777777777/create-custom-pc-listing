@@ -1,4 +1,4 @@
-"""Build a preproduction image plan from researched product evidence and the shared catalog."""
+"""Build a preproduction image plan from researched product evidence and the live Drive image index."""
 
 import argparse
 import json
@@ -7,11 +7,11 @@ from pathlib import Path
 from brand_assets import REGISTRY, read as read_brand_registry
 from enhanced_main_graphics import ENHANCED_SLOTS, plan_graphics
 from listing_image_reference import (
-    CATEGORIES, COMPUTER_TYPES, DEFAULT_CATALOG, SLOTS, find_references, load_catalog,
+    CATEGORIES, COMPUTER_TYPES, LISTING_INDEX, SLOTS, add_index_argument, find_references, load_index,
 )
 
 
-DEFAULT_POLICY = DEFAULT_CATALOG.with_name('listing-gallery-policy.json')
+DEFAULT_POLICY = Path(__file__).resolve().parents[1] / 'assets/listing-gallery-policy.json'
 COMMON_ROLES = dict(zip((*SLOTS[:3], 'PT08.png'),
                         ('strict', 'enhanced-front', 'enhanced-angle', 'ports')))
 COMMON_CHECKS = {
@@ -49,6 +49,11 @@ def lookup_references(catalog, product, slot, brief):
     ranked.sort(key=lambda candidate: (-len(candidate[1]),
                                        BRAND_RANK[candidate[0]['brandMatch']]))
 
+    # Rank source positions before collapsing aliases so the most relevant source wins.
+    unique = {}
+    for row, matches in ranked:
+        unique.setdefault(row.get('canonicalReferenceId', row['id']), (row, matches))
+    ranked = list(unique.values())
     references = [
         {'id': row['id'], 'sourceBrand': row['sourceBrand'], 'imageUrl': row['imageUrl'],
          'sourcePage': row['sourcePage'], 'catalogReuse': row['reuse'], 'catalogSlots': row['targetSlots'],
@@ -169,19 +174,20 @@ def build_plan(catalog, product, project_policy, registry=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--brief', required=True, type=Path, help='Researched product and requested slot briefs')
-    parser.add_argument('--catalog', type=Path, default=DEFAULT_CATALOG)
+    add_index_argument(parser)
     parser.add_argument('--policy', type=Path, default=DEFAULT_POLICY)
     parser.add_argument('--registry', type=Path, default=Path(__file__).resolve().parents[1] / REGISTRY)
     parser.add_argument('--output', type=Path, help='New JSON plan path, defaults to stdout')
     args = parser.parse_args()
     try:
-        _, catalog = load_catalog(args.catalog)
+        catalog = load_index(index_stdin=args.index_stdin)
         brief = json.loads(args.brief.read_text(encoding='utf-8'))
         policy = json.loads(args.policy.read_text(encoding='utf-8'))
         has_enhanced = set(brief['slots']).intersection(ENHANCED_SLOTS)
         registry = read_brand_registry(args.registry) if has_enhanced else None
         plan = build_plan(catalog, brief, policy, registry)
-        plan['catalogDate'] = catalog.get('catalogDate')
+        plan['referenceIndex'] = LISTING_INDEX
+        plan['indexReadAt'] = catalog['readAt']
         output = json.dumps(plan, ensure_ascii=False, indent=2) + '\n'
         if args.output is None:
             print(output, end='')
