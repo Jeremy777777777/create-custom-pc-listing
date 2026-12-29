@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 import listing_draft as draft
 import research_export as export
 import test_research_export as fixtures
-from test_customization_policy import configure
+from test_customization_policy import configure_workbook
 from test_release_checks import trace_for
 import test_candidate_ranking as ranked_fixtures
 from reference_fixtures import write_audit
@@ -26,7 +26,7 @@ class DraftBundleTests(unittest.TestCase):
     def fixture(self, root):
         book, data, previous, old_ledger = fixtures.ResearchExportTests().full_fixture(root)
         book.close(); previous.unlink(); old_ledger.unlink()
-        configure(data, json.loads((root/'product-facts.json').read_text()))
+        configure_workbook(data, root)
         data.update(candidate_coverage_version=2, listing_draft_contract_version=1, fcc_management='ERP_INVENTORY')
         external = next(f for f in data['facts'] if f['attribute'] == 'FCC ID')
         for key in ('evidence', 'evidence_scope', 'authorization_route'):

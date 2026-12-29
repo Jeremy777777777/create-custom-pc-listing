@@ -5,7 +5,7 @@ import re
 from capacity_units import capacity_units,STORAGE_FIELDS,check_nominal_storage_basis,scaled_capacity,CAPACITY_NUMBER,capacity_number
 from product_identity import product_id
 NON_IMAGE_FIELDS={
-    'Customizations','Item Name','Bullet Point','Product Description','Generic Keyword',
+    'Customizations','Item Name','Item Highlight','Bullet Point','Product Description','Generic Keyword',
     'External Product ID','External Product ID Type','Item Package Quantity','Number of Items',
     'Unit Count','Unit Count Type','Government Contract Name and Number',
 }

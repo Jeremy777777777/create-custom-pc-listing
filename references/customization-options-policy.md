@@ -1,14 +1,23 @@
-# Customization in title, bullets and description — user decision 2026-10-29
+# Customization in titles, bullets and descriptions
 
-This current explicit seller decision replaces the former base-only restriction for **CUSTOMIZED_OEM listing copy**. It applies to Item Name, Bullet Point and Product Description. The seller confirmed that the following are its available choices; do not ask again or research platform maximum capacity to reduce these lists. The separate MEGAPC_OWN_BRAND route remains independent. The later [universal image extension](universal-customization-image.md) applies these choices and per-tier uses to PT05 across customized design series.
+For **CUSTOMIZED_OEM** listings, use the seller's confirmed choices from 2026-10-29. The [two-field title format](listing-style-guide.md#title) changes only title presentation. Keep the existing wording in Bullet Point and Product Description. The separate [MegaPC own-brand](megapc-own-brand-mini-pc.md) and [PT05 image](universal-customization-image.md) rules remain in effect.
 
 ## Required customer copy
 
-- SSD: `512GB / 1TB / 2TB / 4TB SSD Options` in all three copy fields.
-- Replaceable RAM: `8GB / 16GB / 32GB / 64GB [verified type] RAM Options` in all three fields, e.g. `8GB / 16GB / 32GB / 64GB DDR5 RAM Options`.
-- Fixed RAM: actual capacity and exact researched memory family/generation, e.g. `16GB LPDDR5 RAM (Fixed)` or `32GB LPDDR5X RAM (Fixed)`, in all three fields. Do not offer RAM choices for fixed memory. Never turn DDR5 into LPDDR5 merely because it is soldered.
-- Explain customization in a capacity bullet and a Description section: selectable RAM/SSD for replaceable memory; fixed memory plus selectable SSD otherwise. Keep five bullet paragraphs, the exact unchanged warranty first, literal Description HTML, Warranty and Disclosure last, OEM identity and Win 11 Pro. Title stays at most 200 characters; drop secondary features before dropping these options or RAM generation.
-- Each choice is an alternative configuration, not several drives/modules simultaneously installed. Do not call the options a measured maximum or imply all options are included. Numeric installed-capacity workbook attributes and selectedBaseConfiguration remain the real base configuration; never insert slash lists into numeric fields or overwrite those facts with the largest option. Other factual/research and publication checks remain separate.
+Item Name identifies the computer. In Item Highlight, place `MegaPC Customized` once before the RAM and SSD text. Give each capacity its own unit and use compact slashes. Omit `Options` and `(Fixed)` from both title fields.
+
+| Verified configuration | Item Highlight example | Bullet Point and Product Description example |
+| --- | --- | --- |
+| Replaceable DDR5 | `8GB/16GB/32GB/64GB DDR5 RAM` | `8GB / 16GB / 32GB / 64GB DDR5 RAM Options` |
+| Fixed 16GB LPDDR5X | `16GB LPDDR5X` | `16GB LPDDR5X RAM (Fixed)` |
+| Fixed 16GB DDR5 | `16GB DDR5` | `16GB DDR5 RAM (Fixed)` |
+| SSD for every branch | `512GB/1TB/2TB/4TB SSD` | `512GB / 1TB / 2TB / 4TB SSD Options` |
+
+Choose the RAM branch from verified replaceability and use the exact researched type. When `replaceable` is true, show all four RAM choices with that type. When false, show only installed capacity and type in the title, including fixed LPDDR4, LPDDR4X, LPDDR5, LPDDR5X or soldered DDR at its actual generation. Always include all four SSD choices. A fixed-memory title fragment can read `MegaPC Customized 16GB LPDDR5X, 512GB/1TB/2TB/4TB SSD`.
+
+Explain the available choices in one capacity bullet and one description section. For fixed memory, explain that only the SSD is selectable. Keep five bullet paragraphs with the exact warranty first. Retain literal HTML, the OEM identity, Windows 11 Pro and the final Warranty and Disclosure section in the description.
+
+Each capacity is an alternative configuration. Never imply the choices are all installed or represent a measured maximum. Numeric attributes and `selectedBaseConfiguration` keep the actual sold base values.
 
 ## Research before composing
 
@@ -33,9 +42,9 @@ This is an illustrative shape, not evidence for a product. Preserve actual searc
 
 ## Executable route and compatibility
 
-`scripts/customization_policy.py` reads this selected evidence, creates deterministic title/bullet/HTML customization fragments, and checks all three saved copy fields. `product_metadata.listing_view` derives its customization view from the selected ledger; an unbound or stale metadata cache is rejected. `research_export.py --write-workbook --stage LISTING_DRAFT` requires completed RAM branch research for customized products before writing. Missing research can still be handed off as an honest PARTIAL RESEARCH_REVIEW. New annotated drafts are checked even without export mode. Do not remove the annotation or use lower-level workbook APIs to evade the new-generation contract.
+`product_metadata.listing_view` derives its customization view from the selected ledger and rejects stale or unbound research. `research_export.py --write-workbook --stage LISTING_DRAFT` requires verified RAM research before writing customized listings. Incomplete research can still be delivered as a partial Research Review.
 
-Use `customization_policy.copy_texts(listing_view(product, ledger)[0])` to compose the original English copy around the researched fragments. Copy facts remain derived from the same ledger. The existing full content validator masks only exact labelled standard option phrases, then continues installed-capacity, storage medium, CPU, VRAM and numeric checks on the remaining claims. Arbitrary unsupported lists or incorrect DDR/LPDDR versions fail.
+Pass the reviewed `listing_view(product, ledger)[0]` to `customization_title.build_title` for the complete title pair. In `customization_policy.copy_texts`, `titleFragment` supplies only the compact customization text. `bullet` and `descriptionSection` keep their existing explanatory wording. Validate the saved fields against the same evidence, including installed capacities, storage medium, CPU, VRAM and exact RAM generation.
 
 Read-only legacy workbooks without this annotation remain explicitly historical/base-only; they do not gain current-policy compliance. Do not rewrite existing product deliveries or image galleries during workflow maintenance; the image extension applies to new complete customized series or explicitly scoped PT05/full-gallery revisions. Apply the new policy when generating or explicitly revising customized listing copy. Own-brand products retain their independent copy and sold-capacity rules.
 

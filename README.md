@@ -10,8 +10,8 @@ The workflow produces research and base-configuration listing workbooks, plus an
 
 ## Confirmed rules
 
-- All catalog computers are customized; titles use **MegaPC Custom**.
-- Numeric Excel attributes describe the base sold configuration only. Customized titles, bullets and descriptions show [SSD and RAM customization choices](references/customization-options-policy.md): SSD 512GB / 1TB / 2TB / 4TB; replaceable RAM 8GB / 16GB / 32GB / 64GB with exact researched type; fixed RAM actual capacity/type. Do not filter seller choices by hardware maximum.
+- New [customized OEM titles](references/listing-style-guide.md#title) put the manufacturer, series, audience, product type, screen or form factor and CPU in **Item Name** (75 characters). **Item Highlight** (125 characters) carries selected features, **MegaPC Customized**, RAM, SSD choices, Windows 11 Pro and any verified five-piece bundle. Preview both with `python scripts/customization_title.py <product-directory>`. [MegaPC own-brand Mini PCs](references/megapc-own-brand-mini-pc.md) retain their separate format.
+- Numeric Excel attributes describe the base sold configuration only. Apply [seller capacity choices](references/customization-options-policy.md) with the verified RAM type and replaceability. Use compact lists in Item Highlight and retain the existing explanations in bullets and descriptions.
 - Final delivered OS is **Windows 11 Pro**; licence/activation/publication eligibility remain separate operational checks.
 - Warranty is bullet 1 and appears identically in Description's final Warranty and Disclosure section and the workbook Warranty Description. Replace the brand token only:
 

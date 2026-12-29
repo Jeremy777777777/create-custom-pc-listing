@@ -1,5 +1,6 @@
 """Seller customization copy; hardware research and installed numeric fields stay distinct."""
 from datetime import date
+import math
 import re
 
 VERSION = 'customization-copy-v1'
@@ -57,11 +58,19 @@ def fragments(product):
     if info['replaceable']:
         ram = RAM_OPTIONS+' '+info['memoryType']+' RAM Options'
     else:
-        amount = product['selectedBaseConfiguration']['ramGB']
-        if type(amount) not in (int, float) or amount <= 0:
+        amount = product.get('selectedBaseConfiguration', {}).get('ramGB')
+        if type(amount) not in (int, float) or not math.isfinite(amount) or amount <= 0:
             raise ValueError('Fixed RAM needs actual installed capacity')
         ram = f"{amount:g}GB {info['memoryType']} RAM (Fixed)"
     return {'ram': ram, 'ssd': SSD_OPTIONS+' SSD Options'}
+
+
+def title_fragment(product):
+    """Use the same verified type and capacity tiers as the longer body copy."""
+    parts = fragments(product)
+    ram = parts['ram'].removesuffix(' Options').removesuffix(' RAM (Fixed)')
+    ssd = parts['ssd'].removesuffix(' Options')
+    return 'MegaPC Customized ' + (ram + ', ' + ssd).replace(' / ', '/')
 
 
 def copy_texts(product):
@@ -72,7 +81,7 @@ def copy_texts(product):
     else:
         explanation = 'Memory is fixed and is not a selectable upgrade; choose your SSD configuration when ordering.'
     body = parts['ram']+'; '+parts['ssd']+'. '+explanation
-    return {'titleFragment': parts['ram']+', '+parts['ssd'],
+    return {'titleFragment': title_fragment(product),
             'bullet': 'Customization Choices — '+body,
             'descriptionSection': '<strong>Memory and Storage Customization</strong><br/>'+body}
 
@@ -85,7 +94,16 @@ def validate_copy(values, product):
     """
     parts = fragments(product)
     cleaned = {}
-    for field in ('Item Name', 'Bullet Point', 'Product Description'):
+    fields = ['Bullet Point', 'Product Description']
+    if 'customizationTitle' in product or 'giftSet' in product or values.get('Item Highlight'):
+        from customization_title import validate_title
+        validate_title(values, product)
+        cleaned['Item Name'] = values['Item Name']
+        cleaned['Item Highlight'] = values['Item Highlight'].replace(title_fragment(product), 'CUSTOMIZATION OPTIONS', 1)
+    else:
+        # Pre-split records can still be checked against their original wording.
+        fields.append('Item Name')
+    for field in fields:
         value = values.get(field)
         if not isinstance(value, str):
             raise ValueError('Expected customization listing text: '+field)
