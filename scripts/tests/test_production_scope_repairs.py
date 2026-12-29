@@ -198,6 +198,11 @@ class DraftStages(unittest.TestCase):
     def test_actual_single_workbook_revision_uses_frozen_reuse_sources_and_current_copy_checks(self):
         with tempfile.TemporaryDirectory() as raw:
             root=Path(raw);p,data,ledger,_=self.fixture(root,False)
+            title=next(f for f in data['facts'] if f['attribute']=='Item Name')
+            current_title=title['final_value']
+            title['final_value']='MegaPC Custom Desktop, Created Using Dell Pro Micro, Core Ultra 7 265T'
+            self.assertNotEqual(title['final_value'],current_title)
+            g.write(ledger,data);write_audit(ledger)
             (p/'inputs').mkdir();previous=p/'inputs/previous-ledger.json';previous.write_bytes(ledger.read_bytes())
             review={'productId':'TEST-PC','configurationId':'BASE-A','previousLedgerSha256':guard.sha(previous),
                     'baselineReference':'Synthetic prior coherent Drive receipt','reviewer':'Synthetic','reviewed_date':'2026-10-30',
@@ -212,8 +217,7 @@ class DraftStages(unittest.TestCase):
                         'baselineReference':review['baselineReference'],'basis':'Synthetic exact requested title change'}}
             with patch.object(guard,'workflow',return_value='a'*40):contract=guard.capture(p,request)
             contract_path=root/'revision.json';g.write(contract_path,contract)
-            title=next(f for f in data['facts'] if f['attribute']=='Item Name')
-            title['final_value']=title['final_value'].replace('Desktop,','Business Desktop,')
+            title['final_value']=current_title
             g.write(ledger,data);write_audit(ledger)
             args=['research_export','--ledger',str(ledger),'--workbook',str(p/book),'--write-workbook','--stage','LISTING_DRAFT',
                   '--previous-ledger',str(previous),'--research-reuse',str(reuse)]

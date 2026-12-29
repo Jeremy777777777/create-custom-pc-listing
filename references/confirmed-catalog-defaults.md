@@ -27,7 +27,7 @@ This is the single active authority for seller decisions, workbook configuration
 
 ## Seller policy
 
-- All products are customized computers. Every title starts with `MegaPC Custom`, identifies the OEM model through `Created Using …`, and ends with `Win 11 Pro`. Do not reopen whether a computer qualifies as customized. Describe actual changes accurately; do not invent RAM upgrades on soldered-memory models.
+- New [customized OEM titles](listing-style-guide.md#title) begin Item Name with the manufacturer and series (75 characters total). Item Highlight (125 characters) carries verified features, `MegaPC Customized`, the appropriate RAM wording, all four SSD choices and `Windows 11 Pro`. Append `w/ JTD 5-Piece Accessory Bundle` once only for a verified five-piece set. Keep `Created Using` in the description. Apply the [separate own-brand rules](megapc-own-brand-mini-pc.md) to seller-manufactured products.
 - The final sold OS is Windows 11 Pro. OEM Windows Home describes the factory configuration, not a contradiction with the seller's final configuration. Record `USER_CONFIRMED_CATALOG_POLICY`. License/activation and channel eligibility are fulfillment/publication checks; do not repeatedly ask the user to reconfirm Pro or block image research for that reason. No Office, Microsoft 365 or paid Copilot entitlement is implied.
 - Mandatory warranty text, with only `[OEM brand]` replaced by the verified brand:
 

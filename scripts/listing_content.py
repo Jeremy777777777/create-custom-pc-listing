@@ -5,6 +5,8 @@ from customer_visible_content import validate_customer_text
 from product_metadata import cpu_text,cpu_aliases,cpu_field_matches,check_base_storage_medium
 from capacity_units import capacity_units,MEMORY_CAPACITY_UNITS,STORAGE_CAPACITY_UNITS,scaled_capacity,CAPACITY_NUMBER,capacity_number
 
+COPY_FIELDS = ('Item Name', 'Item Highlight', 'Bullet Point', 'Product Description')
+
 CAPACITY_PAIRS = {
     'RAM Memory Installed': 'RAM Memory Installed Size Unit',
     'Computer Memory Size': 'Computer Memory Size Unit',
@@ -125,7 +127,7 @@ def validate_listing(projected, product, definitions=None,storage_total_gb=None,
     from dimension_units import validate_dimensions
     validate_dimensions(projected)
     values = {field:record['value'] for (sheet,field),record in projected.items() if sheet=='Product Details'}
-    for field in ('Item Name', 'Bullet Point', 'Product Description', 'Generic Keyword',
+    for field in (*COPY_FIELDS, 'Generic Keyword',
                   'Special Feature', 'Included Components', 'Model Name', 'Model Number'):
         value = values.get(field)
         if isinstance(value, str):
@@ -167,16 +169,27 @@ def validate_listing(projected, product, definitions=None,storage_total_gb=None,
     title=required('Item Name')
     from listing_mode import resolve, OWN_BRAND, validate_own_brand_copy
     mode = resolve(product)
+    split_title = mode != OWN_BRAND and ('customizationTitle' in product or 'giftSet' in product or values.get('Item Highlight') is not None)
     if mode == OWN_BRAND:
         if not isinstance(title,str) or len(title)>200 or not title.startswith('MegaPC ') or not title.endswith('Win 11 Pro'):
             raise ValueError('Own-brand title must follow MegaPC / verified model / Win 11 Pro and 200-character policy')
-        for field in ('Item Name','Bullet Point','Product Description'):
+        for field in COPY_FIELDS:
             validate_own_brand_copy(str(values.get(field,'')))
+    elif split_title:
+        required('Item Highlight')
+        if not product.get('customization'):
+            raise ValueError('Split title requires verified RAM research')
+        spec = product.get('customizationTitle')
+        series = spec.get('series') if isinstance(spec,dict) else None
+        if not isinstance(series,str) or not series.strip() or not re.search(
+                r'(?<!\w)' + re.escape(series) + r'(?!\w)', str(required('Model Name')), re.I):
+            raise ValueError('Title series must match the verified Model Name')
     elif not isinstance(title,str) or len(title)>200 or not title.startswith('MegaPC Custom ') or not title.endswith('Win 11 Pro') or 'Created Using ' not in title:
         raise ValueError('Title must follow MegaPC Custom / Created Using / Win 11 Pro and 200-character policy')
-    for token in (identity.get('oemBrand'),identity.get('oemModel')):
-        if not isinstance(token,str) or not token.strip() or token.casefold() not in title.casefold():
-            raise ValueError('Title must identify the verified OEM brand and model')
+    if not split_title:
+        for token in (identity.get('oemBrand'),identity.get('oemModel')):
+            if not isinstance(token,str) or not token.strip() or token.casefold() not in title.casefold():
+                raise ValueError('Title must identify the verified OEM brand and model')
     if values['Manufacturer'].casefold()!=identity['oemBrand'].casefold() or values['Model Number'].casefold()!=identity['oemModel'].casefold():
         raise ValueError('Workbook OEM identity differs from product facts')
     if values['Operating System'].strip().casefold() not in ('windows 11 pro','microsoft windows 11 pro','win 11 pro'):
@@ -237,8 +250,9 @@ def validate_listing(projected, product, definitions=None,storage_total_gb=None,
     if product.get('customization') is not None:
         from customization_policy import validate_copy
         copy_values = {**values, **validate_copy(values, product)}
-    for field in ('Item Name','Bullet Point','Product Description'):
+    for field in COPY_FIELDS:
         text=copy_values.get(field,'')
+        if field == 'Item Highlight' and text is None: continue
         if not isinstance(text,str): raise ValueError('Expected listing text: '+field)
         for capacity,kind in capacity_mentions(text,detailed_storage=True):
             if kind in storage_allowed:
@@ -255,8 +269,8 @@ def validate_listing(projected, product, definitions=None,storage_total_gb=None,
         if not cpu_field_matches(field,value,cpu,aliases):
             raise ValueError('Exact CPU model/family/manufacturer differs from product facts: '+field)
     copy_aliases=[cpu_text(alias) for alias in aliases.get('CPU Model Number',[])]
-    for field in ('Item Name','Bullet Point','Product Description'):
-        for claim in cpu_claims(values.get(field,'')):
+    for field in COPY_FIELDS:
+        for claim in cpu_claims(values.get(field) or ''):
             if ' '+cpu_text(claim)+' ' not in canonical and cpu_text(claim) not in copy_aliases:
                 raise ValueError('Listing copy CPU differs from verified CPU identity: '+field)
     # Ambiguous grouping fields (e.g. Ram Memory) and storage-vs-RAM labels are
@@ -265,8 +279,8 @@ def validate_listing(projected, product, definitions=None,storage_total_gb=None,
         memory=r'(?:memory(?:\s+(?:speed|clock))?|ram(?:\s+(?:speed|clock))?|(?:lp)?ddr[2-6]x?(?:\s+(?:ram|memory))?)'
         quantity=r'(?P<number>\d+(?:\.\d+)?)\s*(?P<unit>MT/s|MHz|GHz)\b'
         patterns=(memory+r'\s*(?:(?:at|:|=|speed|rated)\s*)?'+quantity,quantity+r'\s*'+memory+r'\b')
-        for field in ('Item Name','Bullet Point','Product Description'):
-            text=re.sub(r'<[^>]+>',' ',values.get(field,''))
+        for field in COPY_FIELDS:
+            text=re.sub(r'<[^>]+>',' ',values.get(field) or '')
             for pattern in patterns:
                 for claim in re.finditer(pattern,text,re.I):
                     if claim['unit'].casefold()!='mt/s' or float(claim['number'])!=research_transfer_rate:

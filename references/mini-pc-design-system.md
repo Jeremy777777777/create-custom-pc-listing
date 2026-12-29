@@ -68,7 +68,7 @@ Any empty fact remains unresolved in research and absent from buyer copy. A view
 
 ## Listing copy and research
 
-Apply [listing-style-guide.md](listing-style-guide.md), exact fixed warranty, five bullets and literal Description HTML. Prefer `MegaPC Custom Mini PC, Created Using [Verified OEM Model], [CPU], [Installed RAM], [Installed Internal SSD], [Useful Verified Connections], Windows 11 Pro`, shortening within the existing title limit. This is a pattern, not a claim-filled template: remove unsupported optional phrases, never invent an OEM model, and keep the true product identity.
+Use the [two-field customized OEM title](listing-style-guide.md#title) for third-party Mini PCs. Include the actual Mini PC form factor in Item Name and prioritize verified connections in Item Highlight. Keep the exact fixed warranty, five bullets and literal Description HTML. [MegaPC own-brand Mini PCs](megapc-own-brand-mini-pc.md) retain their separate title and warranty.
 
 After warranty bullet 1, lead with the strongest verified compact-desktop benefit; cover platform/tasks, base memory/storage and useful actual connectivity without repeating every spec. Size alone does not prove portability, silent/fanless operation, low wall-power consumption, 24/7 reliability, universal compatibility, gaming FPS, AI acceleration, security or workstation capability. Processor TDP is not total system power. Competitor maximum capacities, multi-display counts, benchmarks, cooling figures, warranties and app entitlements are not this product's facts.
 

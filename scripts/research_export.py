@@ -313,7 +313,14 @@ def write_workbook(template, ledger, workbook, mode='draft', product_id=None,
     if stage == 'LISTING_DRAFT':
         from customization_policy import research as customization_research
         product_file = workbook.parent/'product-facts.json'
-        customization_research(json.loads(product_file.read_text(encoding='utf-8-sig')), data, required=True)
+        raw = json.loads(product_file.read_text(encoding='utf-8-sig'))
+        if customization_research(raw, data, required=True) is not None:
+            from product_metadata import listing_view
+            from customization_title import validate_title
+            view, _ = listing_view(raw, data)
+            selected = {f['id']: f for f in data['facts']}
+            validate_title({m['attribute']: selected[m['selected_fact']]['final_value']
+                            for m in data['fields'] if m['sheet'] == 'Product Details'}, view)
     from research_handoff import check_product_location
     check_product_location(workbook, data['productId'])
     book = openpyxl.load_workbook(template)

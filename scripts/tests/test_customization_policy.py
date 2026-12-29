@@ -11,6 +11,7 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import customization_policy as policy
 import research_export as export
+from customization_title import build_title
 from listing_content import validate_listing
 from product_metadata import listing_view
 from reference_fixtures import write_audit
@@ -26,12 +27,16 @@ def configure(data, product, replaceable=True, memory_type='DDR5'):
         'memoryTypeSource': 'https://example.test/synthetic-parts#memory', 'reviewedDate': '2026-10-29'}
     technology = next(f for f in data['facts'] if f['attribute'] == 'RAM Memory Technology')
     technology.update(status='VERIFIED', final_value=memory_type)
+    product['customizationTitle'] = {
+        'series': 'Pro Micro', 'productType': 'Desktop', 'audience': 'business', 'features': []}
     view = listing_view(product, data)[0]
     texts = policy.copy_texts(view)
+    title = build_title(view)
     for fact in data['facts']:
         if fact['attribute'] == 'Item Name':
-            fact['final_value'] = ('MegaPC Custom Desktop, Created Using Dell QCM1250, '
-                                   + texts['titleFragment']+', Win 11 Pro')
+            fact.update(status='VERIFIED', final_value=title['item_name'])
+        elif fact['attribute'] == 'Item Highlight':
+            fact.update(status='VERIFIED', final_value=title['item_highlight'])
         elif fact['attribute'] == 'Bullet Point':
             paragraphs = fact['final_value'].split('\n\n')
             paragraphs[3] = texts['bullet']
@@ -43,16 +48,37 @@ def configure(data, product, replaceable=True, memory_type='DDR5'):
     return view
 
 
+def configure_workbook(data, root, replaceable=True, memory_type='DDR5'):
+    """Persist the raw title inputs that the workbook CLI reads independently."""
+    path = root/'product-facts.json'
+    product = json.loads(path.read_text(encoding='utf-8'))
+    view = configure(data, product, replaceable, memory_type)
+    path.write_text(json.dumps(product), encoding='utf-8')
+    return product, view
+
+
 class CustomizationTests(unittest.TestCase):
     def fixture(self, root, replaceable=True, memory_type='DDR5'):
         book, data, old, ledger = fixtures.ResearchExportTests().full_fixture(root)
         book.close()
-        product = json.loads((root/'product-facts.json').read_text())
-        view = configure(data, product, replaceable, memory_type)
+        product, view = configure_workbook(data, root, replaceable, memory_type)
         return data, product, view, ledger
 
     def projection(self, data):
         return export.project(data, [(m['sheet'], m['attribute']) for m in data['fields']])
+
+    def check_title(self, projected, view, memory):
+        name = projected[('Product Details', 'Item Name')]['value']
+        highlight = projected[('Product Details', 'Item Highlight')]['value']
+        self.assertTrue(name.startswith('Dell Pro Micro'))
+        self.assertIn('265T', name)
+        self.assertNotIn('QCM1250', name + highlight)
+        self.assertLessEqual(len(name), 75)
+        self.assertLessEqual(len(highlight), 125)
+        expected = f'MegaPC Customized {memory}, 512GB/1TB/2TB/4TB SSD'
+        self.assertEqual(policy.copy_texts(view)['titleFragment'], expected)
+        self.assertIn(expected, highlight)
+        self.assertIn('Windows 11 Pro', highlight)
 
     def test_replaceable_ddr4_and_ddr5_have_full_choices_in_all_fields(self):
         for memory_type in ('DDR4', 'DDR5'):
@@ -60,11 +86,11 @@ class CustomizationTests(unittest.TestCase):
                 data, product, view, _ = self.fixture(Path(scratch), True, memory_type)
                 projected = self.projection(data)
                 self.assertEqual(validate_listing(projected, view)['content'], 'PASS')
-                for field in ('Item Name', 'Bullet Point', 'Product Description'):
+                self.check_title(projected, view, f'8GB/16GB/32GB/64GB {memory_type} RAM')
+                for field in ('Bullet Point', 'Product Description'):
                     text = projected[('Product Details', field)]['value']
                     self.assertIn(policy.RAM_OPTIONS+' '+memory_type, text)
                     self.assertIn(policy.SSD_OPTIONS, text)
-                self.assertLessEqual(len(projected[('Product Details', 'Item Name')]['value']), 200)
                 self.assertEqual(product['selectedBaseConfiguration']['ramGB'], 16)
                 self.assertEqual(projected[('Product Details', 'Hard Disk Size')]['value'], 256)
 
@@ -74,7 +100,9 @@ class CustomizationTests(unittest.TestCase):
                 data, _, view, _ = self.fixture(Path(scratch), False, memory_type)
                 projected = self.projection(data)
                 validate_listing(projected, view)
-                for field in ('Item Name', 'Bullet Point', 'Product Description'):
+                self.check_title(projected, view, f'16GB {memory_type}')
+                self.assertNotIn('8GB/16GB/32GB/64GB', projected[('Product Details', 'Item Highlight')]['value'])
+                for field in ('Bullet Point', 'Product Description'):
                     text = projected[('Product Details', field)]['value']
                     self.assertIn('16GB '+memory_type+' RAM (Fixed)', text)
                     self.assertNotIn(policy.RAM_OPTIONS, text)
@@ -120,16 +148,24 @@ class CustomizationTests(unittest.TestCase):
     def test_wrong_generation_unsupported_choices_and_wrong_installed_claim_fail(self):
         with tempfile.TemporaryDirectory() as scratch:
             data, _, view, _ = self.fixture(Path(scratch))
-            for field in ('Item Name', 'Bullet Point', 'Product Description'):
+            for field in ('Item Highlight', 'Bullet Point', 'Product Description'):
                 for transform in (lambda s: s.replace('DDR5', 'DDR4'),
                                   lambda s: s.replace('4TB', '8TB'),
                                   lambda s: s+'; 128GB RAM',
                                   lambda s: s+'; 2TB HDD',
                                   lambda s: s+'; 16GB LPDDR5 RAM'):
                     changed = self.projection(data)
-                    changed[('Product Details', field)]['value'] = transform(changed[('Product Details', field)]['value'])
+                    record = changed[('Product Details', field)]
+                    altered = transform(record['value'])
+                    self.assertNotEqual(altered, record['value'])
+                    record['value'] = altered
                     with self.subTest(field=field), self.assertRaises(ValueError):
                         validate_listing(changed, view)
+            for extra in ('128GB RAM', '2TB HDD', '16GB LPDDR5 RAM'):
+                changed = self.projection(data)
+                changed[('Product Details', 'Item Name')]['value'] += ', ' + extra
+                with self.subTest(extra=extra), self.assertRaises(ValueError):
+                    validate_listing(changed, view)
 
     def test_fixed_ram_cannot_advertise_selectable_ram(self):
         with tempfile.TemporaryDirectory() as scratch:
@@ -146,7 +182,7 @@ class CustomizationTests(unittest.TestCase):
                 data, product, view, ledger = self.fixture(root, replaceable, memory_type)
                 for fact in data['facts']:
                     fact.setdefault('evidence', {})['research_trace'] = {
-                        'version': 1, 'field_class': 'DERIVED_COPY' if fact['attribute'] in ('Item Name', 'Bullet Point', 'Product Description') else 'TECHNICAL',
+                        'version': 1, 'field_class': 'DERIVED_COPY' if fact['attribute'] in ('Item Name', 'Item Highlight', 'Bullet Point', 'Product Description') else 'TECHNICAL',
                         'reason': 'SYNTHETIC TEST ONLY; tests recorded coverage, not actual research',
                         'basis': 'Synthetic known fixture inputs and seller policy',
                         'start': 'REUSE_VERIFIED', 'start_basis': 'Synthetic fixture input, no real OEM query',
@@ -168,6 +204,9 @@ class CustomizationTests(unittest.TestCase):
                 values = {saved['Product Details'].cell(1, c).value: saved['Product Details'].cell(3, c).value
                           for c in range(2, saved['Product Details'].max_column+1)}
                 policy.validate_copy(values, view)
+                title = build_title(view)
+                self.assertEqual(values['Item Name'], title['item_name'])
+                self.assertEqual(values['Item Highlight'], title['item_highlight'])
                 self.assertEqual(values['RAM Memory Installed'], 16)
                 self.assertEqual(values['Hard Disk Size'], 256)
                 self.assertEqual(len(values['Bullet Point'].split('\n\n')), 5)

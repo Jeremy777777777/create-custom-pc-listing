@@ -8,9 +8,49 @@ Apply [confirmed-catalog-defaults.md](confirmed-catalog-defaults.md) first. This
 
 ## Title
 
-`MegaPC Custom [Product Type], Created Using [OEM Model], [Display/GPU/Form Differentiator], [CPU], [Researched RAM Type and Fixed Capacity or RAM Options], [SSD Options], [Verified Relevant Features], Win 11 Pro`
+Use the following two fields for new `CUSTOMIZED_OEM` titles. Count all spaces and punctuation. Keep the original description identity, bullets, warranty, numeric base attributes and own-brand workflow unchanged.
 
-Use the exact customization fragments in customization-options-policy.md: SSD 512GB / 1TB / 2TB / 4TB; replaceable RAM 8GB / 16GB / 32GB / 64GB plus researched type; fixed RAM actual capacity/type. Clearly label choices as Options. Do not filter these seller choices by platform maximum. Select only useful verified features, such as Backlit Keyboard, FP Reader, Touchscreen or an accurate wireless standard. No feature is a required bundle. Target ≤200 characters; remove redundant adjectives/secondary features before identity or core capacity facts. Gaming/Business positioning must match actual evidence.
+| Amazon field | Limit | Content in reading order |
+| --- | ---: | --- |
+| Item Name (`G8`) | 75 | OEM brand and marketing series, verified audience and product type, screen or form factor, compact CPU model |
+| Item Highlight (`H8`) | 125 | Verified features in priority order, `MegaPC Customized`, [RAM and SSD choices](customization-options-policy.md#required-customer-copy), `Windows 11 Pro`, verified gift suffix when applicable |
+
+Use `Business & Student` for business computers and `Gaming` for gaming computers. Count an existing match in the series or product type once. Use the actual screen or form factor. Preserve short CPU identifiers such as `255U`. For Snapdragon, retain the family name and omit long codes such as `X1P-42-100`. Retain full model and processor identifiers in their dedicated attributes. Keep SKUs, chassis codes and internal IDs out of both fields. Keep `Created Using` in the description only.
+
+The combined preview joins the fields with a comma and a space and must fit 200 characters including that separator. If Item Name is too long, shorten the CPU family wording first. If necessary, move the display to the front of the optional feature list for Item Highlight. Keep the same Item Name across gift variants.
+
+Reserve space for the complete capacity and OS wording before adding optional features. If the offer includes a verified JTD five-piece set, reserve another 32 characters including the leading space and end H8 once with `w/ JTD 5-Piece Accessory Bundle`. Omit that suffix for other offers. Drop lower-priority features first. Never shorten a capacity list into a range or imply the largest capacity is installed.
+
+### Example with and without a five-piece set
+
+The example uses replaceable DDR5. Both offers share the same Item Name. The gift version keeps the highest-priority feature and removes the webcam and keypad to make room for the suffix.
+
+| Field | Characters | Saved value |
+| --- | ---: | --- |
+| Item Name | 73 | `HP OmniBook 3 Business & Student Laptop, 16" 2K Touchscreen, Ultra 7 255U` |
+| Item Highlight without gift | 123 | `Wi-Fi 7, 1080p Webcam, Numeric Keypad, MegaPC Customized 8GB/16GB/32GB/64GB DDR5 RAM, 512GB/1TB/2TB/4TB SSD, Windows 11 Pro` |
+| Item Highlight with verified gift | 125 | `Wi-Fi 7, MegaPC Customized 8GB/16GB/32GB/64GB DDR5 RAM, 512GB/1TB/2TB/4TB SSD, Windows 11 Pro w/ JTD 5-Piece Accessory Bundle` |
+
+### Prepare and verify the title
+
+1. Verify `identity.oemBrand` and `identity.cpu` in `product-facts.json`. Store the researched series, audience, product type, display and ordered features under top-level `customizationTitle`. Set `audience` to `business` or `gaming` according to the actual product. The following excerpt illustrates the example above.
+
+   ```json
+   {
+     "customizationTitle": {
+       "series": "OmniBook 3",
+       "audience": "business",
+       "productType": "Laptop",
+       "display": "16\" 2K Touchscreen",
+       "features": ["Wi-Fi 7", "1080p Webcam", "Numeric Keypad"]
+     }
+   }
+   ```
+
+2. For a verified set, record a separate top-level `giftSet` with `id` set to `five-piece-accessory-set`, `status` set to `verified`, the actual confirmation in `source`, and `variant` set to `jtd` for the cable or `jtd-stylus` for the pen. Verify the offer for this product independently of the original manufacturer's listing.
+3. Run `python scripts/customization_title.py <product-directory>` after verifying the selected RAM evidence. The preview maps `item_name` and `item_highlight` to `values.G8` and `values.H8`. Use `full_title` for review only.
+4. Record the two reviewed values separately in the ledger under `Product Details` → `Item Name` and `Item Highlight`. Match the headers in the current research template (values in C3 and D3). G8 and H8 belong to the Amazon template. Read both saved fields back after building the draft. Resolve mismatches against the source facts and regenerate the preview before delivery.
+5. For an expanded Amazon workbook with a `Template` sheet, run `python scripts/customization_title.py <product-directory> --verify-workbook <expanded-workbook.xlsm>` to check G8 and H8. Continue to use the draft verification workflow for the research template.
 
 ## Five bullets
 
