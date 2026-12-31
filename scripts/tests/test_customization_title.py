@@ -19,7 +19,7 @@ def example():
     return {
         'identity': {'oemBrand': 'HP', 'oemModel': '16-bu0007dx', 'cpu': 'Intel Core Ultra 7 255U'},
         'customizationTitle': {'series': 'OmniBook 3', 'audience': 'business', 'productType': 'Laptop',
-                               'display': '16" 2K Touchscreen',
+                               'display': '16" 2K Touchscreen', 'webcamHDR': True,
                                'features': ['Wi-Fi 7', '1080p Webcam', 'Numeric Keypad']},
         'customization': {'policyVersion': policy.VERSION, 'state': 'READY',
                           'replaceable': True, 'memoryType': 'DDR5'},
@@ -45,12 +45,41 @@ class TitleTests(unittest.TestCase):
                 title = build_title(product)
                 self.assertEqual(product, before)
                 highlight = (core + ', Windows 11 Pro w/ JTD 5-Piece Accessory Bundle' if variant
-                             else core + ', Wi-Fi 7, 1080p Webcam, Windows 11 Pro')
+                             else core + ', Wi-Fi 7, 1080p HDR Webcam, Windows 11 Pro')
                 self.assertEqual(title['values'], {'G8': name, 'H8': highlight})
                 self.assertEqual(title['full_title'], name + ', ' + highlight)
-                self.assertEqual(len(title['full_title']), 200 if variant else 191)
+                self.assertEqual(len(title['full_title']), 200 if variant else 195)
                 self.assertEqual(len(title['item_name']), 75)
-                self.assertEqual(len(highlight), 123 if variant else 114)
+                self.assertEqual(len(highlight), 123 if variant else 118)
+
+    def test_hdr_needs_verified_webcam_and_available_space(self):
+        p = example()
+        spec = p['customizationTitle']
+        del spec['webcamHDR']
+        original = build_title(p)
+        self.assertIn('1080p Webcam', original['item_highlight'])
+        spec['webcamHDR'] = 'false'
+        with self.assertRaisesRegex(ValueError, 'webcamHDR'):
+            build_title(p)
+        spec['webcamHDR'] = False
+        self.assertEqual(build_title(p), original)
+        spec.update(webcamHDR=True, features=['Wi-Fi 7'])
+        self.assertNotIn('Webcam', build_title(p)['full_title'])
+        spec['features'] = ['Numeric Keypad', '1080p Webcam']
+        tight = build_title(p)
+        self.assertIn('Numeric Keypad, 1080p Webcam', tight['item_highlight'])
+        self.assertLessEqual(len(tight['full_title']), 200)
+
+    def test_verified_gift_titles_do_not_gain_hdr_even_with_room(self):
+        for variant in ('jtd', 'jtd-stylus'):
+            p = dict(example(), giftSet=offer(variant))
+            p['customization'].update(replaceable=False, memoryType='DDR5')
+            p['customizationTitle']['features'] = ['1080p Webcam']
+            before = copy.deepcopy(p)
+            del before['customizationTitle']['webcamHDR']
+            expected = build_title(before)
+            self.assertIn('1080p Webcam', expected['item_highlight'])
+            self.assertEqual(build_title(p), expected)
 
     def test_fixed_ram_and_ssd_choices_are_independent_of_gift(self):
         for memory in ('LPDDR4', 'LPDDR4X', 'LPDDR5', 'LPDDR5X', 'DDR5'):
@@ -115,7 +144,7 @@ class TitleTests(unittest.TestCase):
         for phrase in ('Business & Student', 'Microsoft 365'):
             for move in (False, True):
                 name = t['item_name'].replace(', ' + phrase, '')
-                highlight = t['item_highlight'].replace(', Wi-Fi 7, 1080p Webcam', '')
+                highlight = t['item_highlight'].replace(', Wi-Fi 7, 1080p HDR Webcam', '')
                 if move:
                     highlight += ', ' + phrase
                 with self.subTest(phrase=phrase, move=move), self.assertRaises(ValueError):

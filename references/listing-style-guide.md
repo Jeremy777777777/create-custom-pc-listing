@@ -23,12 +23,12 @@ The combined preview joins the fields with a comma and a space and must fit 200 
 
 ### Example with and without a five-piece set
 
-This example uses replaceable DDR5. The standard offer fits Wi-Fi 7 and the webcam. Both five-piece sets use the same suffix and omit the optional features. The combined previews use 191 characters without a gift and 200 with a gift.
+This example uses replaceable DDR5. The standard offer fits Wi-Fi 7 and the verified HDR webcam. Both five-piece sets keep their original title. The combined previews use 195 characters without a gift and 200 with a gift.
 
 | Field | Characters | Saved value |
 | --- | ---: | --- |
 | Item Name | 75 | `HP OmniBook 3 16" 2K Touch, Ultra 7 255U, Business & Student, Microsoft 365` |
-| Item Highlight without gift | 114 | `MegaPC Customized Laptop 8GB/16GB/32GB/64GB DDR5 RAM, 512GB/1TB/2TB/4TB SSD, Wi-Fi 7, 1080p Webcam, Windows 11 Pro` |
+| Item Highlight without gift | 118 | `MegaPC Customized Laptop 8GB/16GB/32GB/64GB DDR5 RAM, 512GB/1TB/2TB/4TB SSD, Wi-Fi 7, 1080p HDR Webcam, Windows 11 Pro` |
 | Item Highlight with verified gift | 123 | `MegaPC Customized Laptop 8GB/16GB/32GB/64GB DDR5 RAM, 512GB/1TB/2TB/4TB SSD, Windows 11 Pro w/ JTD 5-Piece Accessory Bundle` |
 
 ### Prepare and verify the title
@@ -42,10 +42,13 @@ This example uses replaceable DDR5. The standard offer fits Wi-Fi 7 and the webc
        "audience": "business",
        "productType": "Laptop",
        "display": "16\" 2K Touchscreen",
-       "features": ["Wi-Fi 7", "1080p Webcam", "Numeric Keypad"]
+       "features": ["Wi-Fi 7", "1080p Webcam", "Numeric Keypad"],
+       "webcamHDR": true
      }
    }
    ```
+
+   Set the optional boolean `customizationTitle.webcamHDR` to `true` only when the webcam's HDR capability is verified. Keep the feature list unchanged. For the standard offer, the generator expands a selected `1080p Webcam` to `1080p HDR Webcam` when space permits. Neither five-piece title changes.
 
 2. For a verified set, record a separate top-level `giftSet` with `id` set to `five-piece-accessory-set`, `status` set to `verified`, the actual confirmation in `source`, and `variant` set to `jtd` for the cable or `jtd-stylus` for the pen. Verify the offer for this product independently of the original manufacturer's listing.
 3. Run `python scripts/customization_title.py <product-directory>` after verifying the selected RAM evidence. The preview maps `item_name` and `item_highlight` to `values.G8` and `values.H8`. Use `full_title` for review only.
@@ -61,22 +64,22 @@ For new `CUSTOMIZED_OEM` listings, keep the first four paragraphs identical acro
 | 1 | Use the exact [warranty and seal disclosure](confirmed-catalog-defaults.md#seller-policy) for the verified manufacturer. Omit the heading. |
 | 2 | Lead with the strongest purchase reason. For example, show how a touchscreen and numeric keypad help someone work through a spreadsheet. |
 | 3 | The generator takes the processor name from `identity.cpu`. Describe how the verified hardware supports the intended tasks. Avoid unsupported benchmarks. |
-| 4 | Use the [same RAM and SSD choices as the title](customization-options-policy.md#required-customer-copy). Explain what each upgrade helps with. For fixed RAM, show only the installed capacity and type and explain that only the SSD is selectable. |
-| 5 | Include the seller's software, a verified connection and any confirmed five-piece set. Match the variant below. |
+| 4 | Match the [title's RAM and SSD choices](customization-options-policy.md#required-customer-copy) and explain that MegaPC installs the selected configuration before shipping. For fixed RAM, give its installed capacity and type. Only the SSD is selectable. |
+| 5 | Include the seller's software. Add a connection example for the standard offer or the five verified accessories for a JTD set. |
 
 ### Prepare the product-specific text
 
-Add a top-level `customizationBullets` record to `product-facts.json` alongside `customizationTitle`. The following example continues the HP OmniBook 3 above. Write fresh, verified text for each model. Keep `performance` and `connectivity` free of headings. Use one brief sentence for connections. The generator supplies the warranty, configuration, software and accessories separately.
+Add a top-level `customizationBullets` record to `product-facts.json` alongside `customizationTitle`. The following example continues the HP OmniBook 3 above. Write short, verified sentences for each model. Keep `performance` and `connectivity` free of headings. Only the standard offer requires `connectivity`. Keep detailed port information in the description. The generator supplies the warranty, configuration, software and accessories separately.
 
 ```json
 {
   "customizationBullets": {
     "primary": {
       "heading": "16-inch 2K IPS Touchscreen",
-      "body": "The 1920 x 1200 anti-glare display gives you a 16:10 workspace for reviewing spreadsheets. Scroll through rows by touch and enter figures with the numeric keypad."
+      "body": "Review spreadsheets on the 1920 x 1200 anti-glare display. Scroll through rows by touch and enter figures with the numeric keypad."
     },
-    "performance": "The 12-core processor runs at up to 5.2 GHz for multitasking across business apps. Join video calls using Wi-Fi 7 and the 1080p HDR webcam with a physical privacy shutter.",
-    "connectivity": "Connect a monitor through HDMI 2.1 or either USB-C port with DisplayPort support."
+    "performance": "The 12-core processor reaches up to 5.2 GHz. Join calls over Wi-Fi 7 with the 1080p HDR webcam, then close the privacy shutter.",
+    "connectivity": "Connect a monitor through HDMI 2.1 or either USB-C port."
   }
 }
 ```
@@ -87,11 +90,11 @@ Use the [seller's software statement](confirmed-catalog-defaults.md#seller-polic
 
 > MegaPC includes Windows 11 Pro and the full version of Microsoft 365.
 
-| Offer | Heading | Accessories |
+| Offer | Heading | After the software statement |
 | --- | --- | --- |
-| No confirmed set | Windows 11 Pro & Versatile Connectivity | Omit accessory claims. |
-| Verified `jtd` | Windows 11 Pro & JTD 5-Piece Accessory Bundle | Four shared items plus a USB-C cable |
-| Verified `jtd-stylus` | Windows 11 Pro & JTD 5-Piece Accessory Bundle | Four shared items plus a stylus pen |
+| No confirmed set | Software & Connectivity | One verified connection example |
+| Verified `jtd` | JTD 5-Piece Accessory Bundle & Software | Four shared items plus a separate USB-C cable |
+| Verified `jtd-stylus` | JTD 5-Piece Accessory Bundle & Software | Four shared items plus a stylus pen |
 
 Both sets include a mouse, mouse pad, 7-in-1 USB-C hub and multi-head charging cable. Use the same top-level `giftSet` as the title. For `id` of `five-piece-accessory-set` and `status` of `verified`, resolve a missing source or an unknown or absent variant before generating the bullets. A touchscreen alone cannot establish that the order includes a pen.
 
@@ -115,24 +118,24 @@ The HP OmniBook 3 example uses `identity.oemModel` of `16-bu0007dx` and `identit
 {
   "customizationDescription": {
     "primary": {
-      "heading": "See More on a 16-inch 2K Touchscreen",
-      "body": "Keep a PDF and your notes side by side on the 1920 x 1200 anti-glare IPS display. Scroll through long reports by touch on the 16:10 screen and enter figures with the numeric keypad."
+      "heading": "More Room for Reports and Notes",
+      "body": "Keep a PDF open beside your notes on the 16-inch 2K IPS touchscreen. The 16:10 layout gives you extra vertical space for long documents."
     },
     "performance": {
       "heading": "Multitask Across Apps",
-      "body": "Follow a live lecture, check references and update your notes with the 12-core {cpu} processor and integrated Intel Graphics."
+      "body": "The {cpu} and integrated Intel Graphics let you follow an online lecture while checking sources and updating your notes."
     },
     "experience": {
-      "heading": "Video Calls with a Privacy Shutter",
-      "body": "Join a class or client meeting with the 1080p HDR webcam and dual microphones. Slide the physical privacy shutter closed when the call ends."
+      "heading": "Video Calls and Privacy",
+      "body": "Join calls over Wi-Fi 7 with the 1080p HDR webcam and dual microphones. Slide the privacy shutter closed when you finish."
     },
     "connectivity": {
-      "heading": "Expand Your Workspace",
-      "body": "Connect a monitor via HDMI 2.1 or either USB-C port with DisplayPort 1.4. Both USB-A ports stay free for other devices. Join a Wi-Fi 7 network and pair a Bluetooth headset."
+      "heading": "Desk Setup",
+      "body": "Both 10 Gbps USB-C ports support charging and DisplayPort 1.4. Use HDMI 2.1 for a monitor and the two 5 Gbps USB-A ports for peripherals."
     },
     "combined": {
-      "heading": "Video Calls and External Displays",
-      "body": "Join calls over Wi-Fi 7 with the 1080p HDR webcam and dual microphones. Close the privacy shutter afterward. Connect a monitor via HDMI 2.1 or USB-C with DisplayPort 1.4."
+      "heading": "Calls and Connections",
+      "body": "Use the 1080p HDR webcam for calls. Connect a monitor via HDMI 2.1 or either 10 Gbps USB-C port. Both USB-C ports also support charging."
     }
   }
 }
@@ -142,9 +145,9 @@ The HP OmniBook 3 example uses `identity.oemModel` of `16-bu0007dx` and `identit
 
 1. Check the product type, manufacturer, series and model in the bold opening identity. This example begins with `MegaPC Custom Laptop — Created Using HP OmniBook 3 16-bu0007dx`.
 2. Read `primary` and `performance` against the evidence for the specific computer.
-3. Match the separate RAM and SSD headings to bullet 4. In this example the headings are `8GB / 16GB / 32GB / 64GB DDR5 RAM Options` and `512GB / 1TB / 2TB / 4TB SSD Options`. The text explains how to choose each. For fixed RAM, show its installed capacity and exact type alongside `RAM (Fixed)` and explain that only the SSD is selectable. Keep the numeric attributes at the sold base values.
+3. Match the separate RAM and SSD headings to bullet 4. Check the [buying guidance](customization-options-policy.md#required-customer-copy) for each selectable capacity. For fixed RAM, show its installed capacity and exact type alongside `RAM (Fixed)` and give buying guidance only for the SSD. Keep the numeric attributes at the sold base values.
 4. Check the software section against [bullet 5](#select-the-fifth-bullet) and the [seller's software policy](confirmed-catalog-defaults.md#seller-policy). All offers include Windows 11 Pro and the full version of Microsoft 365.
-5. Use the sections for the actual offer from the table below. Only the active sections are required.
+5. Use the sections for the actual offer from the table below. Only the active sections are required. Include verified port counts, transfer rates and capabilities such as charging or external display support where relevant.
 6. End with `Warranty and Disclosure`. Substitute only the verified manufacturer in [the fixed paragraph](confirmed-catalog-defaults.md#seller-policy). Compare it exactly with bullet 1 and Warranty Description. Leave no extra text or break tags after the warranty.
 
 | Offer | Hardware sections after software | JTD 5-Piece Accessory Bundle |

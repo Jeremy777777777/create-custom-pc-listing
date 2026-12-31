@@ -72,8 +72,8 @@ def build_description(product):
         _hardware_section(spec, 'primary'),
         _hardware_section(spec, 'performance', cpu),
         copy_texts(product)['descriptionSection'],
-        html_section('Everyday Tools for Work and School',
-                     SOFTWARE + ' Write reports in Word, track expenses in Excel and build presentations in PowerPoint.'),
+        html_section('From Spreadsheet to Presentation',
+                     SOFTWARE + ' Draft a report in Word, check figures in Excel and present your findings in PowerPoint.'),
     ]
     variant = gift_variant(product)
     if variant is None:

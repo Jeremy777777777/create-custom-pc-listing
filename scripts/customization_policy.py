@@ -7,8 +7,14 @@ import re
 from customer_visible_content import validate_customer_text
 
 VERSION = 'customization-copy-v1'
-RAM_OPTIONS = '8GB / 16GB / 32GB / 64GB'
-SSD_OPTIONS = '512GB / 1TB / 2TB / 4TB'
+RAM_TIERS = ('8GB', '16GB', '32GB', '64GB')
+SSD_TIERS = ('512GB', '1TB', '2TB', '4TB')
+RAM_OPTIONS = ' / '.join(RAM_TIERS)
+SSD_OPTIONS = ' / '.join(SSD_TIERS)
+RAM_GUIDE = ('Consider {} for browsing and email or {} for video calls with several apps open. '
+             'For large datasets or heavier multitasking, consider {} or {}.').format(*RAM_TIERS)
+SSD_GUIDE = ('Consider {} for documents and everyday files or {} for recorded classes and photos. '
+             'Choose {} or {} for a larger offline video library.').format(*SSD_TIERS)
 TYPE = r'(?:LPDDR[3-6](?:X|T)?|DDR[3-6]L?)'
 GIFT_FIFTH_ITEM = {'jtd': 'USB-C cable', 'jtd-stylus': 'stylus pen'}
 SOFTWARE = 'MegaPC includes Windows 11 Pro and the full version of Microsoft 365.'
@@ -133,28 +139,22 @@ def html_section(heading, body):
 def copy_texts(product):
     """Use one set of options for the title, fourth bullet and two HTML headings."""
     parts = fragments(product)
-    kind = product.get('customizationTitle', {}).get('productType', '')
-    device = 'laptop' if 'laptop' in kind.lower() else 'computer'
-    storage = f'Choose a larger SSD to keep more recorded lectures, photos and projects on your {device}. '
     if product['customization']['replaceable']:
-        memory = ('Consider more RAM if you often work with large spreadsheets while keeping a video call '
-                  'and several browser tabs open.')
-        storage += 'MegaPC installs the RAM and SSD you select when you order.'
+        memory = RAM_GUIDE
         bullet = (f"Customizable {product['customization']['memoryType']} Memory & SSD Storage — "
                   f"Choose from {parts['ram']} and {parts['ssd']}. "
-                  "More memory helps with multitasking, while a larger SSD holds more project files, photos and videos.")
+                  "MegaPC installs your selected configuration before shipping.")
     else:
         memory = 'Memory is fixed. Only the SSD capacity is selectable when you order.'
-        storage += 'MegaPC installs the SSD you select when you order.'
         bullet = (f"Fixed Memory & Customizable SSD Storage — This computer comes with {parts['ram']}. "
-                  f"Choose from {parts['ssd']} for your documents, photos and videos.")
+                  f"Choose from {parts['ssd']}. MegaPC installs the SSD you select before shipping.")
     return {'titleFragment': title_fragment(product),
             'bullet': bullet,
-            'descriptionSection': html_section(parts['ram'], memory) + '<br/><br/>' + html_section(parts['ssd'], storage)}
+            'descriptionSection': html_section(parts['ram'], memory) + '<br/><br/>' + html_section(parts['ssd'], SSD_GUIDE)}
 
 
 def validate_copy(values, product):
-    """Require choices in all three copy fields and return text with only those choices masked.
+    """Mask only verified choice lists and their generated buying guidance.
 
     Remaining installed-capacity/CPU/VRAM checks still inspect every other claim.
     No RAM maximum is consulted to filter the seller-confirmed options.
@@ -186,6 +186,12 @@ def validate_copy(values, product):
         types = re.findall(r'\b'+TYPE+r'\b', value, re.I)
         if any(t.casefold() != product['customization']['memoryType'].casefold() for t in types):
             raise ValueError('Listing RAM type differs from researched generation: '+field)
+        # Only after exact description validation. "Video calls" and "video library"
+        # in these suggestions must not be interpreted as installed video memory.
+        if field == 'Product Description' and 'customizationDescription' in product:
+            value = value.replace(SSD_GUIDE, 'SSD GUIDANCE', 1)
+            if product['customization']['replaceable']:
+                value = value.replace(RAM_GUIDE, 'RAM GUIDANCE', 1)
         # Mask only correctly labelled complete option phrases, not arbitrary capacities.
         value = value.replace(parts['ssd'], 'SSD OPTIONS')
         if product['customization']['replaceable']:

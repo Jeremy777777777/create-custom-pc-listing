@@ -15,7 +15,16 @@ Keep the verified audience and Microsoft 365 in Item Name. Start Item Highlight 
 
 Choose the RAM branch from verified replaceability and use the exact researched type. When `replaceable` is true, show all four RAM choices with that type. When false, show only installed capacity and type in the title, including fixed LPDDR4, LPDDR4X, LPDDR5, LPDDR5X or soldered DDR at its actual generation. Always include all four SSD choices. A fixed-memory title fragment can read `MegaPC Customized Laptop 16GB LPDDR5X, 512GB/1TB/2TB/4TB SSD`.
 
-In bullet 4 and the description, explain how extra RAM helps multitasking and a larger SSD holds more local files. Use the two phrases from `customization_policy.fragments` as separate description headings, each followed by its own guidance. For fixed memory, give the installed capacity and exact type and explain that only the SSD is selectable. Keep the same choices for the computer alone and both JTD sets.
+Use the same choices for the computer alone and both JTD sets. Bullet 4 lists the choices and confirms that MegaPC installs the selected configuration before shipping. For fixed memory, show the actual capacity and type and explain that only the SSD can be selected and installed to order.
+
+Use the two phrases from `customization_policy.fragments` as separate description headings. Follow each selectable component with buying guidance. Omit RAM recommendations entirely when memory is fixed.
+
+| Component | Examples for choosing a capacity |
+| --- | --- |
+| Replaceable RAM | 8GB for browsing and email, 16GB for video calls with several apps open, 32GB or 64GB for larger datasets or heavier multitasking |
+| SSD on all models | 512GB for documents and everyday files, 1TB for recorded classes and photos, 2TB or 4TB for a larger offline video library |
+
+These examples suggest typical uses. Avoid minimum hardware requirements or performance guarantees.
 
 Each capacity is an alternative configuration. Never imply the choices are all installed or represent a measured maximum. Numeric attributes and `selectedBaseConfiguration` keep the actual sold base values.
 
