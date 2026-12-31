@@ -22,6 +22,8 @@
 
 ## 一次生成两份工作簿及候选说明
 
+第三方定制机型（`CUSTOMIZED_OEM`）按[文案指南](listing-style-guide.md#description)使用同一份产品事实和赠品记录生成标题、五点描述和商品描述。先准备 `customizationDescription`，运行 `python scripts/customization_description.py <staged-product-folder>`，将核对后的 `product_description` 原样写入账本的 `Product Details` → `Product Description`。工作簿生成后，在同一命令后加 `--verify-workbook <file>` 核对保存的 HTML。
+
 研究／原创英文文案和 `reference-audit.json` 准备好后，在干净的临时产品目录中执行：
 
     python scripts/listing_draft.py build --product <staged-product-folder>

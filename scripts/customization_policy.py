@@ -1,17 +1,37 @@
 """Seller customization copy; hardware research and installed numeric fields stay distinct."""
 from datetime import date
+from html import escape
 import math
 import re
+
+from customer_visible_content import validate_customer_text
 
 VERSION = 'customization-copy-v1'
 RAM_OPTIONS = '8GB / 16GB / 32GB / 64GB'
 SSD_OPTIONS = '512GB / 1TB / 2TB / 4TB'
 TYPE = r'(?:LPDDR[3-6](?:X|T)?|DDR[3-6]L?)'
 GIFT_FIFTH_ITEM = {'jtd': 'USB-C cable', 'jtd-stylus': 'stylus pen'}
+SOFTWARE = 'MegaPC includes Windows 11 Pro and the full version of Microsoft 365.'
+OFFER_TEXT = re.compile(
+    r'\b(?:MegaPC|JTD|bundle|gift|accessories|warranty|Windows|Win\s*11|Microsoft\s*(?:365|Office)'
+    r'|Office\s*(?:365|20\d\d)|M365|lifetime|subscription|trial|RAM|SSD|(?:LP)?DDR\w*'
+    r'|stylus(?: pen)?|multi-head charging cable|USB-C cable|7-in-1 USB-C hub|mouse pad)\b'
+    r'|\d+\s*(?:GB|TB)\b(?!\s+(?:GDDR\d\w*|VRAM)\b)', re.I)
+
+
+def reviewed_hardware(value, field):
+    """Keep free-form hardware benefits separate from controlled seller claims."""
+    if not isinstance(value, str) or not value.strip() or re.search(r'[\r\n\t<>•]', value):
+        raise ValueError('Expected one reviewed line for ' + field)
+    value = ' '.join(value.split())
+    validate_customer_text(value)
+    if OFFER_TEXT.search(value):
+        raise ValueError('Unexpected configuration or seller offer in ' + field)
+    return value
 
 
 def five_piece_offer(offer):
-    """Select the same verified offer for both title and bullet copy."""
+    """Select the same verified offer across all listing fields."""
     if offer is None:
         return None
     if not isinstance(offer, dict):
@@ -22,6 +42,17 @@ def five_piece_offer(offer):
     if variant is not None and (not isinstance(variant, str) or variant not in GIFT_FIFTH_ITEM):
         raise ValueError('Unsupported five-piece gift variant')
     return offer  # Older titles can name a verified set without naming its contents.
+
+
+def gift_variant(product):
+    """Only name accessories when the exact set and its source are confirmed."""
+    offer = five_piece_offer(product.get('giftSet'))
+    if offer is None:
+        return None
+    variant, source = offer.get('variant'), offer.get('source')
+    if variant is None or not isinstance(source, str) or not source.strip():
+        raise ValueError('Identify the verified five-piece giftSet variant and source before naming accessories')
+    return variant
 
 
 def research(product, ledger, required=False):
@@ -95,22 +126,31 @@ def title_fragment(product, product_type=None):
     return ' '.join(filter(None, ('MegaPC Customized', product_type, title_options(product))))
 
 
+def html_section(heading, body):
+    return f'<strong>{escape(heading, quote=False)}</strong><br/>{escape(body, quote=False)}'
+
+
 def copy_texts(product):
-    """Reusable deterministic fragments for the title, capacity bullet and HTML section."""
+    """Use one set of options for the title, fourth bullet and two HTML headings."""
     parts = fragments(product)
+    kind = product.get('customizationTitle', {}).get('productType', '')
+    device = 'laptop' if 'laptop' in kind.lower() else 'computer'
+    storage = f'Choose a larger SSD to keep more recorded lectures, photos and projects on your {device}. '
     if product['customization']['replaceable']:
-        explanation = 'Select your memory and SSD configuration when ordering.'
+        memory = ('Consider more RAM if you often work with large spreadsheets while keeping a video call '
+                  'and several browser tabs open.')
+        storage += 'MegaPC installs the RAM and SSD you select when you order.'
         bullet = (f"Customizable {product['customization']['memoryType']} Memory & SSD Storage — "
                   f"Choose from {parts['ram']} and {parts['ssd']}. "
                   "More memory helps with multitasking, while a larger SSD holds more project files, photos and videos.")
     else:
-        explanation = 'Memory is fixed and is not a selectable upgrade; choose your SSD configuration when ordering.'
+        memory = 'Memory is fixed. Only the SSD capacity is selectable when you order.'
+        storage += 'MegaPC installs the SSD you select when you order.'
         bullet = (f"Fixed Memory & Customizable SSD Storage — This computer comes with {parts['ram']}. "
                   f"Choose from {parts['ssd']} for your documents, photos and videos.")
-    body = parts['ram']+'; '+parts['ssd']+'. '+explanation
     return {'titleFragment': title_fragment(product),
             'bullet': bullet,
-            'descriptionSection': '<strong>Memory and Storage Customization</strong><br/>'+body}
+            'descriptionSection': html_section(parts['ram'], memory) + '<br/><br/>' + html_section(parts['ssd'], storage)}
 
 
 def validate_copy(values, product):
@@ -125,6 +165,9 @@ def validate_copy(values, product):
     if 'customizationBullets' in product:
         from customization_bullets import validate_bullets
         validate_bullets(values.get('Bullet Point'), product)
+    if 'customizationDescription' in product:
+        from customization_description import validate_description
+        validate_description(values.get('Product Description'), product)
     if 'customizationTitle' in product or 'giftSet' in product or values.get('Item Highlight'):
         from customization_title import validate_title
         validate_title(values, product)

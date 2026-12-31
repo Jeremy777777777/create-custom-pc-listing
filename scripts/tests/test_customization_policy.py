@@ -13,6 +13,7 @@ import customization_policy as policy
 import research_export as export
 from customization_title import build_title
 from customization_bullets import build_bullets
+from customization_description import build_description
 from listing_content import validate_listing
 from product_metadata import listing_view
 from reference_fixtures import write_audit
@@ -34,8 +35,13 @@ def configure(data, product, replaceable=True, memory_type='DDR5'):
         'primary': {'heading': 'Compact Desktop', 'body': 'Keep your desk clear with a compact tower.'},
         'performance': 'Work on a presentation while reviewing spreadsheets.',
         'connectivity': 'Connect a monitor for side-by-side document review.'}
+    product['customizationDescription'] = {
+        'primary': {'heading': 'A Compact Desktop', 'body': 'Leave room on your desk for paperwork.'},
+        'performance': {'heading': 'Switch Between Apps', 'body': 'Use the {cpu} to edit reports and review data.'},
+        'experience': {'heading': 'Plan Your Desk', 'body': 'Place the desktop beside your monitor.'},
+        'connectivity': {'heading': 'Connect a Monitor', 'body': 'Compare two documents side by side.'},
+        'combined': {'heading': 'Set Up Your Desk', 'body': 'Connect a monitor to review documents.'}}
     view = listing_view(product, data)[0]
-    texts = policy.copy_texts(view)
     title = build_title(view)
     for fact in data['facts']:
         if fact['attribute'] == 'Item Name':
@@ -45,14 +51,12 @@ def configure(data, product, replaceable=True, memory_type='DDR5'):
         elif fact['attribute'] == 'Bullet Point':
             fact['final_value'] = build_bullets(view)['bullet_point']
         elif fact['attribute'] == 'Product Description':
-            fact['final_value'] = fact['final_value'].replace(
-                '<strong>Warranty and Disclosure</strong>',
-                texts['descriptionSection']+'<br/><br/><strong>Warranty and Disclosure</strong>')
+            fact['final_value'] = build_description(view)['product_description']
     return view
 
 
 def configure_workbook(data, root, replaceable=True, memory_type='DDR5'):
-    """Persist reviewed title and bullet inputs for the workbook CLI."""
+    """Persist reviewed copy inputs for the workbook CLI."""
     path = root/'product-facts.json'
     product = json.loads(path.read_text(encoding='utf-8'))
     view = configure(data, product, replaceable, memory_type)
@@ -214,7 +218,9 @@ class CustomizationTests(unittest.TestCase):
                 self.assertEqual(values['RAM Memory Installed'], 16)
                 self.assertEqual(values['Hard Disk Size'], 256)
                 self.assertEqual(len(values['Bullet Point'].split('\n\n')), 5)
-                self.assertIn('<strong>Memory and Storage Customization</strong><br/>', values['Product Description'])
+                self.assertEqual(values['Product Description'], build_description(view)['product_description'])
+                for heading in policy.fragments(view).values():
+                    self.assertIn(f'<strong>{heading}</strong><br/>', values['Product Description'])
                 self.assertTrue(values['Product Description'].endswith(values['Bullet Point'].split('\n\n')[0]))
                 saved.close()
 
