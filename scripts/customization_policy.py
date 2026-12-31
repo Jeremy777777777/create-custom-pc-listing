@@ -7,6 +7,21 @@ VERSION = 'customization-copy-v1'
 RAM_OPTIONS = '8GB / 16GB / 32GB / 64GB'
 SSD_OPTIONS = '512GB / 1TB / 2TB / 4TB'
 TYPE = r'(?:LPDDR[3-6](?:X|T)?|DDR[3-6]L?)'
+GIFT_FIFTH_ITEM = {'jtd': 'USB-C cable', 'jtd-stylus': 'stylus pen'}
+
+
+def five_piece_offer(offer):
+    """Select the same verified offer for both title and bullet copy."""
+    if offer is None:
+        return None
+    if not isinstance(offer, dict):
+        raise ValueError('giftSet must be a top-level offer record')
+    if offer.get('id') != 'five-piece-accessory-set' or offer.get('status') != 'verified':
+        return None
+    variant = offer.get('variant')
+    if variant is not None and (not isinstance(variant, str) or variant not in GIFT_FIFTH_ITEM):
+        raise ValueError('Unsupported five-piece gift variant')
+    return offer  # Older titles can name a verified set without naming its contents.
 
 
 def research(product, ledger, required=False):
@@ -78,11 +93,16 @@ def copy_texts(product):
     parts = fragments(product)
     if product['customization']['replaceable']:
         explanation = 'Select your memory and SSD configuration when ordering.'
+        bullet = (f"Customizable {product['customization']['memoryType']} Memory & SSD Storage — "
+                  f"Choose from {parts['ram']} and {parts['ssd']}. "
+                  "More memory helps with multitasking, while a larger SSD holds more project files, photos and videos.")
     else:
         explanation = 'Memory is fixed and is not a selectable upgrade; choose your SSD configuration when ordering.'
+        bullet = (f"Fixed Memory & Customizable SSD Storage — This computer comes with {parts['ram']}. "
+                  f"Choose from {parts['ssd']} for your documents, photos and videos.")
     body = parts['ram']+'; '+parts['ssd']+'. '+explanation
     return {'titleFragment': title_fragment(product),
-            'bullet': 'Customization Choices — '+body,
+            'bullet': bullet,
             'descriptionSection': '<strong>Memory and Storage Customization</strong><br/>'+body}
 
 
@@ -95,6 +115,9 @@ def validate_copy(values, product):
     parts = fragments(product)
     cleaned = {}
     fields = ['Bullet Point', 'Product Description']
+    if 'customizationBullets' in product:
+        from customization_bullets import validate_bullets
+        validate_bullets(values.get('Bullet Point'), product)
     if 'customizationTitle' in product or 'giftSet' in product or values.get('Item Highlight'):
         from customization_title import validate_title
         validate_title(values, product)

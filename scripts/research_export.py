@@ -316,11 +316,14 @@ def write_workbook(template, ledger, workbook, mode='draft', product_id=None,
         raw = json.loads(product_file.read_text(encoding='utf-8-sig'))
         if customization_research(raw, data, required=True) is not None:
             from product_metadata import listing_view
+            from customization_bullets import validate_bullets
             from customization_title import validate_title
             view, _ = listing_view(raw, data)
             selected = {f['id']: f for f in data['facts']}
-            validate_title({m['attribute']: selected[m['selected_fact']]['final_value']
-                            for m in data['fields'] if m['sheet'] == 'Product Details'}, view)
+            copy_values = {m['attribute']: selected[m['selected_fact']]['final_value']
+                           for m in data['fields'] if m['sheet'] == 'Product Details'}
+            validate_title(copy_values, view)
+            validate_bullets(copy_values.get('Bullet Point'), view)
     from research_handoff import check_product_location
     check_product_location(workbook, data['productId'])
     book = openpyxl.load_workbook(template)
@@ -493,6 +496,8 @@ def run(template, ledger, workbook, mode, product_id=None, configuration_id=None
         from product_metadata import listing_view
         raw_product = json.loads(facts_path.read_text(encoding='utf-8-sig'))
         product,metadata_report = listing_view(raw_product,data)
+        if mode == 'export' and product.get('customization') is not None and 'customizationBullets' not in product:
+            raise ValueError('Regenerate customized bullets from customizationBullets before exporting a legacy draft')
         manufacturer = product['identity'].get('oemBrand')
         if not manufacturer:
             raise ValueError('Listing workbook requires OEM brand for existing copy checks')
