@@ -68,7 +68,7 @@ Any empty fact remains unresolved in research and absent from buyer copy. A view
 
 ## Listing copy and research
 
-Use the [two-field customized OEM title](listing-style-guide.md#title) for third-party Mini PCs. Include the actual Mini PC form factor in Item Name and prioritize verified connections in Item Highlight. Keep the exact fixed warranty, five bullets and literal Description HTML. [MegaPC own-brand Mini PCs](megapc-own-brand-mini-pc.md) retain their separate title and warranty.
+Use the [two-field customized OEM title](listing-style-guide.md#title) for third-party Mini PCs. Omit the screen for a Mini PC without a built-in display. Keep the CPU, verified audience and Microsoft 365 in Item Name. Start Item Highlight with `MegaPC Customized Mini PC`, then the RAM and SSD wording. Prioritize verified connections when optional features fit. Keep the exact fixed warranty, five bullets and literal Description HTML. [MegaPC own-brand Mini PCs](megapc-own-brand-mini-pc.md) retain their separate title and warranty.
 
 Use the [five customized OEM bullets](listing-style-guide.md#five-bullets). After warranty bullet 1, lead with the strongest verified compact-desktop benefit. Cover platform tasks, the same RAM and SSD options as the title, verified connections and the applicable seller offer. Size alone does not prove portability, silent/fanless operation, low wall-power consumption, 24/7 reliability, universal compatibility, gaming FPS, AI acceleration, security or workstation capability. Processor TDP is not total system power. Competitor maximum capacities, multi-display counts, benchmarks, cooling figures, warranties and app entitlements are not this product's facts.
 
