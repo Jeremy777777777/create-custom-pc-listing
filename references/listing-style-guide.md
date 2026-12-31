@@ -8,7 +8,7 @@ Apply [confirmed-catalog-defaults.md](confirmed-catalog-defaults.md) first. This
 
 ## Title
 
-Use the following two fields for new `CUSTOMIZED_OEM` titles. Count all spaces and punctuation. Keep the original description identity, bullets, warranty, numeric base attributes and own-brand workflow unchanged.
+Use the following two fields for new `CUSTOMIZED_OEM` titles. Count all spaces and punctuation. Keep the original description identity, warranty, numeric base attributes and own-brand workflow unchanged.
 
 | Amazon field | Limit | Content in reading order |
 | --- | ---: | --- |
@@ -54,17 +54,52 @@ The example uses replaceable DDR5. Both offers share the same Item Name. The gif
 
 ## Five bullets
 
-Bullet 1 is the exact mandatory warranty text from catalog policy; no heading or rewritten wording is inserted into it. Remaining bullets use `Benefit Heading — verified fact + practical buyer value` with short headings and 1–2 sentences.
+For new `CUSTOMIZED_OEM` listings, keep the first four paragraphs identical across accessory variants of the same computer. Give bullets 2–5 short headings followed by an em dash. Explain how a verified feature helps with a specific task.
 
-| Order | Purpose |
+| Order | What to include |
 | --- | --- |
-| 1 | Exact OEM/MegaPC warranty disclosure |
-| 2 | Strongest verified purchase reason |
-| 3 | Supporting CPU/GPU/platform performance; no invented benchmarks |
-| 4 | Required RAM/SSD customization choices, researched memory type and a clear explanation of fixed or selectable RAM |
-| 5 | Verified display/input/connection experience and fixed OS as appropriate |
+| 1 | Use the exact [warranty and seal disclosure](confirmed-catalog-defaults.md#seller-policy) for the verified manufacturer. Omit the heading. |
+| 2 | Lead with the strongest purchase reason. For example, show how a touchscreen and numeric keypad help someone work through a spreadsheet. |
+| 3 | The generator takes the processor name from `identity.cpu`. Describe how the verified hardware supports the intended tasks. Avoid unsupported benchmarks. |
+| 4 | Use the [same RAM and SSD choices as the title](customization-options-policy.md#required-customer-copy). Explain what each upgrade helps with. For fixed RAM, show only the installed capacity and type and explain that only the SSD is selectable. |
+| 5 | Include the seller's software, a verified connection and any confirmed five-piece set. Match the variant below. |
 
-Avoid repeating the same full specification list. Combine adjacent topics as needed, but warranty stays first. In the workbook's single Bullet Point cell store exactly five paragraphs separated by one blank line (`\n\n` in code, actual newline characters in Excel). Publication adapters split on blank lines into the five channel bullet fields.
+### Prepare the product-specific text
+
+Add a top-level `customizationBullets` record to `product-facts.json` alongside `customizationTitle`. The following example continues the HP OmniBook 3 above. Write fresh, verified text for each model. Keep `performance` and `connectivity` free of headings. Use one brief sentence for connections. The generator supplies the warranty, configuration, software and accessories separately.
+
+```json
+{
+  "customizationBullets": {
+    "primary": {
+      "heading": "16-inch 2K IPS Touchscreen",
+      "body": "The 1920 x 1200 anti-glare display gives you a 16:10 workspace for reviewing spreadsheets. Scroll through rows by touch and enter figures with the numeric keypad."
+    },
+    "performance": "The 12-core processor runs at up to 5.2 GHz for multitasking across business apps. Join video calls using Wi-Fi 7 and the 1080p HDR webcam with a physical privacy shutter.",
+    "connectivity": "Connect a monitor through HDMI 2.1 or either USB-C port with DisplayPort support."
+  }
+}
+```
+
+### Select the fifth bullet
+
+Use the [seller's software statement](confirmed-catalog-defaults.md#seller-policy) in every version, independent of the accessories.
+
+> MegaPC includes Windows 11 Pro and the full version of Microsoft 365.
+
+| Offer | Heading | Accessories |
+| --- | --- | --- |
+| No confirmed set | Windows 11 Pro & Versatile Connectivity | Omit accessory claims. |
+| Verified `jtd` | Windows 11 Pro & JTD 5-Piece Accessory Bundle | Four shared items plus a USB-C cable |
+| Verified `jtd-stylus` | Windows 11 Pro & JTD 5-Piece Accessory Bundle | Four shared items plus a stylus pen |
+
+Both sets include a mouse, mouse pad, 7-in-1 USB-C hub and multi-head charging cable. Use the same top-level `giftSet` as the title. For `id` of `five-piece-accessory-set` and `status` of `verified`, resolve a missing source or an unknown or absent variant before generating the bullets. A touchscreen alone cannot establish that the order includes a pen.
+
+### Generate and verify the five paragraphs
+
+1. Run `python scripts/customization_bullets.py <product-directory>` using the reviewed product facts and research ledger. Review the five strings in `bullets` alongside the title preview.
+2. Record `bullet_point` in the ledger under `Product Details` → `Bullet Point`. Keep the five paragraphs in one cell with one blank line between them (two real newline characters, `\n\n` in code).
+3. After building the workbook, run `python scripts/customization_bullets.py <product-directory> --verify-workbook <file>`. In a research or draft workbook, the verifier locates the row 1 header and reads its row 3 value. In an expanded Amazon workbook, it reads `Template!AG8:AK8` in order. Correct any mismatch at the source and regenerate the copy before delivery.
 
 ## Description
 

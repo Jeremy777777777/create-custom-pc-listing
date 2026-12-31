@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import customization_policy as policy
 import research_export as export
 from customization_title import build_title
+from customization_bullets import build_bullets
 from listing_content import validate_listing
 from product_metadata import listing_view
 from reference_fixtures import write_audit
@@ -29,6 +30,10 @@ def configure(data, product, replaceable=True, memory_type='DDR5'):
     technology.update(status='VERIFIED', final_value=memory_type)
     product['customizationTitle'] = {
         'series': 'Pro Micro', 'productType': 'Desktop', 'audience': 'business', 'features': []}
+    product['customizationBullets'] = {
+        'primary': {'heading': 'Compact Desktop', 'body': 'Keep your desk clear with a compact tower.'},
+        'performance': 'Work on a presentation while reviewing spreadsheets.',
+        'connectivity': 'Connect a monitor for side-by-side document review.'}
     view = listing_view(product, data)[0]
     texts = policy.copy_texts(view)
     title = build_title(view)
@@ -38,9 +43,7 @@ def configure(data, product, replaceable=True, memory_type='DDR5'):
         elif fact['attribute'] == 'Item Highlight':
             fact.update(status='VERIFIED', final_value=title['item_highlight'])
         elif fact['attribute'] == 'Bullet Point':
-            paragraphs = fact['final_value'].split('\n\n')
-            paragraphs[3] = texts['bullet']
-            fact['final_value'] = '\n\n'.join(paragraphs)
+            fact['final_value'] = build_bullets(view)['bullet_point']
         elif fact['attribute'] == 'Product Description':
             fact['final_value'] = fact['final_value'].replace(
                 '<strong>Warranty and Disclosure</strong>',
@@ -49,7 +52,7 @@ def configure(data, product, replaceable=True, memory_type='DDR5'):
 
 
 def configure_workbook(data, root, replaceable=True, memory_type='DDR5'):
-    """Persist the raw title inputs that the workbook CLI reads independently."""
+    """Persist reviewed title and bullet inputs for the workbook CLI."""
     path = root/'product-facts.json'
     product = json.loads(path.read_text(encoding='utf-8'))
     view = configure(data, product, replaceable, memory_type)

@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 from customer_visible_content import validate_customer_text
-from customization_policy import title_fragment
+from customization_policy import five_piece_offer, title_fragment
 from listing_mode import CUSTOM, resolve
 
 
@@ -24,18 +24,6 @@ def _text(value, key):
                  r'|Microsoft Office|RAM|SSD|(?:LP)?DDR\w*)\b|\d+\s*(?:GB|TB)\b', value, re.I):
         raise ValueError('Unexpected configuration or offer in title input: ' + key)
     return value
-
-
-def _gift_suffix(offer):
-    if offer is None:
-        return ''
-    if not isinstance(offer, dict):
-        raise ValueError('giftSet must be a top-level offer record')
-    if offer.get('id') != 'five-piece-accessory-set' or offer.get('status') != 'verified':
-        return ''
-    if offer.get('variant') not in (None, 'jtd', 'jtd-stylus'):
-        raise ValueError('Unsupported five-piece gift variant')
-    return GIFT
 
 
 def _cpu_names(cpu):
@@ -79,7 +67,7 @@ def build_title(product):
         words.append(audience)
     words.append(kind)
     heading = ' '.join(words)
-    suffix = _gift_suffix(product.get('giftSet'))
+    suffix = GIFT if five_piece_offer(product.get('giftSet')) else ''
     tail = title_fragment(product) + ', Windows 11 Pro' + suffix
     if len(tail) > HIGHLIGHT_LIMIT:
         raise ValueError('Required customization choices exceed the Item Highlight limit')
