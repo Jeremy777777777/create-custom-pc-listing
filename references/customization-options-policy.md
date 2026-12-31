@@ -17,12 +17,12 @@ Choose the RAM branch from verified replaceability and use the exact researched 
 
 Use the same choices for the computer alone and both JTD sets. Bullet 4 lists the choices and confirms that MegaPC installs the selected configuration before shipping. For fixed memory, show the actual capacity and type and explain that only the SSD can be selected and installed to order.
 
-Use the two phrases from `customization_policy.fragments` as separate description headings. Follow each selectable component with buying guidance. Omit RAM recommendations entirely when memory is fixed.
+Immediately after the primary product benefit and before CPU performance, use the two phrases from `customization_policy.fragments` as separate description headings. Give each selectable capacity a distinct use case. Omit RAM recommendations entirely when memory is fixed.
 
 | Component | Examples for choosing a capacity |
 | --- | --- |
-| Replaceable RAM | 8GB for browsing and email, 16GB for video calls with several apps open, 32GB or 64GB for larger datasets or heavier multitasking |
-| SSD on all models | 512GB for documents and everyday files, 1TB for recorded classes and photos, 2TB or 4TB for a larger offline video library |
+| Replaceable RAM | 8GB for browsing and email, 16GB for video calls with several apps open, 32GB for large spreadsheets, 64GB for working with several large datasets at once |
+| SSD on all models | 512GB for documents, 1TB for photos and class recordings, 2TB for multiple video projects, 4TB for a large offline media library |
 
 These examples suggest typical uses. Avoid minimum hardware requirements or performance guarantees.
 

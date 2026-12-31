@@ -63,9 +63,9 @@ For new `CUSTOMIZED_OEM` listings, keep the first four paragraphs identical acro
 | --- | --- |
 | 1 | Use the exact [warranty and seal disclosure](confirmed-catalog-defaults.md#seller-policy) for the verified manufacturer. Omit the heading. |
 | 2 | Lead with the strongest purchase reason. For example, show how a touchscreen and numeric keypad help someone work through a spreadsheet. |
-| 3 | The generator takes the processor name from `identity.cpu`. Describe how the verified hardware supports the intended tasks. Avoid unsupported benchmarks. |
+| 3 | The generator takes the processor name from `identity.cpu`. Show the processor handling a specific workload, such as reviewing a spreadsheet during a meeting. Save webcam, privacy and networking details for the description. Avoid unsupported benchmarks. |
 | 4 | Match the [title's RAM and SSD choices](customization-options-policy.md#required-customer-copy) and explain that MegaPC installs the selected configuration before shipping. For fixed RAM, give its installed capacity and type. Only the SSD is selectable. |
-| 5 | Include the seller's software. Add a connection example for the standard offer or the five verified accessories for a JTD set. |
+| 5 | For the standard offer, give the software statement followed by a connection example. For a verified JTD set, lead with the distinctive accessory, list all five items and close with the software statement. |
 
 ### Prepare the product-specific text
 
@@ -78,7 +78,7 @@ Add a top-level `customizationBullets` record to `product-facts.json` alongside 
       "heading": "16-inch 2K IPS Touchscreen",
       "body": "Review spreadsheets on the 1920 x 1200 anti-glare display. Scroll through rows by touch and enter figures with the numeric keypad."
     },
-    "performance": "The 12-core processor reaches up to 5.2 GHz. Join calls over Wi-Fi 7 with the 1080p HDR webcam, then close the privacy shutter.",
+    "performance": "The 12-core processor reaches up to 5.2 GHz. Follow a video meeting while reviewing a spreadsheet and taking notes.",
     "connectivity": "Connect a monitor through HDMI 2.1 or either USB-C port."
   }
 }
@@ -90,11 +90,11 @@ Use the [seller's software statement](confirmed-catalog-defaults.md#seller-polic
 
 > MegaPC includes Windows 11 Pro and the full version of Microsoft 365.
 
-| Offer | Heading | After the software statement |
+| Offer | Heading | Body in reading order |
 | --- | --- | --- |
-| No confirmed set | Software & Connectivity | One verified connection example |
-| Verified `jtd` | JTD 5-Piece Accessory Bundle & Software | Four shared items plus a separate USB-C cable |
-| Verified `jtd-stylus` | JTD 5-Piece Accessory Bundle & Software | Four shared items plus a stylus pen |
+| No confirmed set | Software & Connectivity | Software statement, then one verified connection example |
+| Verified `jtd` | JTD 5-Piece Accessory Bundle & Software | Separate USB-C cable and multi-head charging cable, then mouse, mouse pad and hub, then software statement |
+| Verified `jtd-stylus` | JTD 5-Piece Accessory Bundle & Software | Stylus pen, then mouse, mouse pad, hub and multi-head charging cable, then software statement |
 
 Both sets include a mouse, mouse pad, 7-in-1 USB-C hub and multi-head charging cable. Use the same top-level `giftSet` as the title. For `id` of `five-piece-accessory-set` and `status` of `verified`, resolve a missing source or an unknown or absent variant before generating the bullets. A touchscreen alone cannot establish that the order includes a pen.
 
@@ -122,8 +122,8 @@ The HP OmniBook 3 example uses `identity.oemModel` of `16-bu0007dx` and `identit
       "body": "Keep a PDF open beside your notes on the 16-inch 2K IPS touchscreen. The 16:10 layout gives you extra vertical space for long documents."
     },
     "performance": {
-      "heading": "Multitask Across Apps",
-      "body": "The {cpu} and integrated Intel Graphics let you follow an online lecture while checking sources and updating your notes."
+      "heading": "Performance for Work and Study",
+      "body": "The 12-core {cpu} and integrated Intel Graphics let you stream a lecture while checking sources for a report."
     },
     "experience": {
       "heading": "Video Calls and Privacy",
@@ -135,7 +135,7 @@ The HP OmniBook 3 example uses `identity.oemModel` of `16-bu0007dx` and `identit
     },
     "combined": {
       "heading": "Calls and Connections",
-      "body": "Use the 1080p HDR webcam for calls. Connect a monitor via HDMI 2.1 or either 10 Gbps USB-C port. Both USB-C ports also support charging."
+      "body": "Join calls over Wi-Fi 7 with the 1080p HDR webcam, then close the privacy shutter. Connect a monitor via HDMI 2.1 or either 10 Gbps USB-C port. Both USB-C ports support charging."
     }
   }
 }
@@ -144,17 +144,18 @@ The HP OmniBook 3 example uses `identity.oemModel` of `16-bu0007dx` and `identit
 ### Review the generated sections in order
 
 1. Check the product type, manufacturer, series and model in the bold opening identity. This example begins with `MegaPC Custom Laptop — Created Using HP OmniBook 3 16-bu0007dx`.
-2. Read `primary` and `performance` against the evidence for the specific computer.
-3. Match the separate RAM and SSD headings to bullet 4. Check the [buying guidance](customization-options-policy.md#required-customer-copy) for each selectable capacity. For fixed RAM, show its installed capacity and exact type alongside `RAM (Fixed)` and give buying guidance only for the SSD. Keep the numeric attributes at the sold base values.
-4. Check the software section against [bullet 5](#select-the-fifth-bullet) and the [seller's software policy](confirmed-catalog-defaults.md#seller-policy). All offers include Windows 11 Pro and the full version of Microsoft 365.
-5. Use the sections for the actual offer from the table below. Only the active sections are required. Include verified port counts, transfer rates and capabilities such as charging or external display support where relevant.
-6. End with `Warranty and Disclosure`. Substitute only the verified manufacturer in [the fixed paragraph](confirmed-catalog-defaults.md#seller-policy). Compare it exactly with bullet 1 and Warranty Description. Leave no extra text or break tags after the warranty.
+2. Check that `primary` leads with a practical use of a verified feature.
+3. Immediately after `primary`, match the separate RAM and SSD headings to bullet 4. Check that the [buying guidance](customization-options-policy.md#required-customer-copy) gives each selectable capacity a distinct use case. For fixed RAM, show its installed capacity and exact type alongside `RAM (Fixed)` and give buying guidance only for the SSD. Keep the numeric attributes at the sold base values.
+4. Check `performance` against the verified CPU and the tasks the buyer can perform.
+5. Check the software section against [bullet 5](#select-the-fifth-bullet) and the [seller's software policy](confirmed-catalog-defaults.md#seller-policy). All offers include Windows 11 Pro and the full version of Microsoft 365.
+6. Use the sections for the actual offer from the table below. Only the active sections are required. Put verified webcam, privacy and wireless features in `experience` or `combined`. Include verified port counts, transfer rates and capabilities such as charging or external display support where relevant.
+7. End with `Warranty and Disclosure`. Substitute only the verified manufacturer in [the fixed paragraph](confirmed-catalog-defaults.md#seller-policy). Compare it exactly with bullet 1 and Warranty Description. Leave no extra text or break tags after the warranty.
 
 | Offer | Hardware sections after software | JTD 5-Piece Accessory Bundle |
 | --- | --- | --- |
 | No confirmed set | `experience`, then `connectivity` | Omit the section. |
-| Verified `jtd` | `combined` | Include the four shared items and a separate USB-C cable. |
-| Verified `jtd-stylus` | `combined` | Include the four shared items and a stylus pen. |
+| Verified `jtd` | `combined` | Name both the multi-head charging cable and the separate USB-C cable first, then the other three items. |
+| Verified `jtd-stylus` | `combined` | Describe using the stylus pen first, then list the four shared items. |
 
 Both sets include a mouse, mouse pad, 7-in-1 USB-C hub and multi-head charging cable. Check the [same verified variant and source as bullet 5](#select-the-fifth-bullet). Only describe using the pen on the computer's screen when touch support is verified.
 

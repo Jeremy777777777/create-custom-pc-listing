@@ -11,10 +11,10 @@ RAM_TIERS = ('8GB', '16GB', '32GB', '64GB')
 SSD_TIERS = ('512GB', '1TB', '2TB', '4TB')
 RAM_OPTIONS = ' / '.join(RAM_TIERS)
 SSD_OPTIONS = ' / '.join(SSD_TIERS)
-RAM_GUIDE = ('Consider {} for browsing and email or {} for video calls with several apps open. '
-             'For large datasets or heavier multitasking, consider {} or {}.').format(*RAM_TIERS)
-SSD_GUIDE = ('Consider {} for documents and everyday files or {} for recorded classes and photos. '
-             'Choose {} or {} for a larger offline video library.').format(*SSD_TIERS)
+RAM_GUIDE = ('For browsing and email, {} is a starting point. Consider {} for video calls with several apps open, '
+             '{} for large spreadsheets or {} for working with several large datasets at once.').format(*RAM_TIERS)
+SSD_GUIDE = ('Consider {} for documents or {} for photos and class recordings. '
+             'Choose {} for multiple video projects or {} for a large offline media library.').format(*SSD_TIERS)
 TYPE = r'(?:LPDDR[3-6](?:X|T)?|DDR[3-6]L?)'
 GIFT_FIFTH_ITEM = {'jtd': 'USB-C cable', 'jtd-stylus': 'stylus pen'}
 SOFTWARE = 'MegaPC includes Windows 11 Pro and the full version of Microsoft 365.'
@@ -186,7 +186,7 @@ def validate_copy(values, product):
         types = re.findall(r'\b'+TYPE+r'\b', value, re.I)
         if any(t.casefold() != product['customization']['memoryType'].casefold() for t in types):
             raise ValueError('Listing RAM type differs from researched generation: '+field)
-        # Only after exact description validation. "Video calls" and "video library"
+        # Only after exact description validation. "Video calls" and "video projects"
         # in these suggestions must not be interpreted as installed video memory.
         if field == 'Product Description' and 'customizationDescription' in product:
             value = value.replace(SSD_GUIDE, 'SSD GUIDANCE', 1)

@@ -15,9 +15,12 @@ def _software_and_accessories(product, spec):
         connectivity = reviewed_hardware(spec.get('connectivity'), 'connectivity')
         return f'Software & Connectivity — {SOFTWARE} {connectivity}'
     fifth = GIFT_FIFTH_ITEM[variant]
-    label = f'a separate {fifth}' if variant == 'jtd' else f'a {fifth}'
-    return (f'JTD 5-Piece Accessory Bundle & Software — {SOFTWARE} '
-            f'The set adds a mouse, mouse pad, 7-in-1 USB-C hub, multi-head charging cable and {label}.')
+    if variant == 'jtd':
+        items = (f'a separate {fifth} and a multi-head charging cable, '
+                 'plus a mouse, mouse pad and 7-in-1 USB-C hub')
+    else:
+        items = f'a {fifth}, a mouse, a mouse pad, a 7-in-1 USB-C hub and a multi-head charging cable'
+    return f'JTD 5-Piece Accessory Bundle & Software — You get {items}. {SOFTWARE}'
 
 
 def build_bullets(product):
