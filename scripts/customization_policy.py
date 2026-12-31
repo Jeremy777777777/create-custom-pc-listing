@@ -80,12 +80,19 @@ def fragments(product):
     return {'ram': ram, 'ssd': SSD_OPTIONS+' SSD Options'}
 
 
-def title_fragment(product):
+def title_options(product):
     """Use the same verified type and capacity tiers as the longer body copy."""
     parts = fragments(product)
     ram = parts['ram'].removesuffix(' Options').removesuffix(' RAM (Fixed)')
     ssd = parts['ssd'].removesuffix(' Options')
-    return 'MegaPC Customized ' + (ram + ', ' + ssd).replace(' / ', '/')
+    return (ram + ', ' + ssd).replace(' / ', '/')
+
+
+def title_fragment(product, product_type=None):
+    """Keep the device type next to the seller name, outside the capacity list."""
+    if product_type is None:
+        product_type = product.get('customizationTitle', {}).get('productType', '')
+    return ' '.join(filter(None, ('MegaPC Customized', product_type, title_options(product))))
 
 
 def copy_texts(product):
@@ -122,7 +129,7 @@ def validate_copy(values, product):
         from customization_title import validate_title
         validate_title(values, product)
         cleaned['Item Name'] = values['Item Name']
-        cleaned['Item Highlight'] = values['Item Highlight'].replace(title_fragment(product), 'CUSTOMIZATION OPTIONS', 1)
+        cleaned['Item Highlight'] = values['Item Highlight'].replace(title_options(product), 'CUSTOMIZATION OPTIONS', 1)
     else:
         # Pre-split records can still be checked against their original wording.
         fields.append('Item Name')

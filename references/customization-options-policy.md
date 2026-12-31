@@ -4,7 +4,7 @@ For **CUSTOMIZED_OEM** listings, derive the [two-field title](listing-style-guid
 
 ## Required customer copy
 
-Item Name identifies the computer. In Item Highlight, place `MegaPC Customized` once before the RAM and SSD text. Give each capacity its own unit and use compact slashes. Omit `Options` and `(Fixed)` from both title fields.
+Keep the verified audience and Microsoft 365 in Item Name. Start Item Highlight with `MegaPC Customized` and the product type, then the RAM and SSD text. Give each capacity its own unit and use compact slashes. Omit `Options` and `(Fixed)` from both title fields.
 
 | Verified configuration | Item Highlight example | Bullet Point and Product Description example |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Item Name identifies the computer. In Item Highlight, place `MegaPC Customized` 
 | Fixed 16GB DDR5 | `16GB DDR5` | `16GB DDR5 RAM (Fixed)` |
 | SSD for every branch | `512GB/1TB/2TB/4TB SSD` | `512GB / 1TB / 2TB / 4TB SSD Options` |
 
-Choose the RAM branch from verified replaceability and use the exact researched type. When `replaceable` is true, show all four RAM choices with that type. When false, show only installed capacity and type in the title, including fixed LPDDR4, LPDDR4X, LPDDR5, LPDDR5X or soldered DDR at its actual generation. Always include all four SSD choices. A fixed-memory title fragment can read `MegaPC Customized 16GB LPDDR5X, 512GB/1TB/2TB/4TB SSD`.
+Choose the RAM branch from verified replaceability and use the exact researched type. When `replaceable` is true, show all four RAM choices with that type. When false, show only installed capacity and type in the title, including fixed LPDDR4, LPDDR4X, LPDDR5, LPDDR5X or soldered DDR at its actual generation. Always include all four SSD choices. A fixed-memory title fragment can read `MegaPC Customized Laptop 16GB LPDDR5X, 512GB/1TB/2TB/4TB SSD`.
 
 In bullet 4, explain how extra RAM helps multitasking and a larger SSD holds more local files. For fixed memory, explain that only the SSD is selectable. Keep the same RAM branch, type and SSD choices in all three accessory variants. Preserve the existing HTML capacity section, OEM identity, Windows 11 Pro and final Warranty and Disclosure section.
 

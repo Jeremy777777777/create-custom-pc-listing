@@ -78,7 +78,8 @@ class CustomizationTests(unittest.TestCase):
         self.assertNotIn('QCM1250', name + highlight)
         self.assertLessEqual(len(name), 75)
         self.assertLessEqual(len(highlight), 125)
-        expected = f'MegaPC Customized {memory}, 512GB/1TB/2TB/4TB SSD'
+        self.assertIn('Business & Student, Microsoft 365', name)
+        expected = f'MegaPC Customized Desktop {memory}, 512GB/1TB/2TB/4TB SSD'
         self.assertEqual(policy.copy_texts(view)['titleFragment'], expected)
         self.assertIn(expected, highlight)
         self.assertIn('Windows 11 Pro', highlight)

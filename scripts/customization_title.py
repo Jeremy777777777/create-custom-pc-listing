@@ -10,6 +10,7 @@ from listing_mode import CUSTOM, resolve
 
 
 GIFT = ' w/ JTD 5-Piece Accessory Bundle'
+SOFTWARE = 'Microsoft 365'
 AUDIENCES = {'business': 'Business & Student', 'gaming': 'Gaming'}
 NAME_LIMIT, HIGHLIGHT_LIMIT, FULL_LIMIT = 75, 125, 200
 
@@ -20,7 +21,7 @@ def _text(value, key):
     value = ' '.join(value.split())
     validate_customer_text(value)
     # Configuration, software and gift wording are generated, never free-form features.
-    if re.search(r'\b(?:MegaPC|Created Using|JTD|bundle|gift set|Windows|Win 11|Microsoft 365|Office 365'
+    if re.search(r'\b(?:MegaPC|Created Using|JTD|bundle|gift set|Windows|Win 11|Microsoft\s*365|M365|Office 365'
                  r'|Microsoft Office|RAM|SSD|(?:LP)?DDR\w*)\b|\d+\s*(?:GB|TB)\b', value, re.I):
         raise ValueError('Unexpected configuration or offer in title input: ' + key)
     return value
@@ -36,6 +37,60 @@ def _cpu_names(cpu):
             short = cpu[len(prefix):]
             if short and (prefix not in ('Intel Core ', 'Core ') or short.startswith(('Ultra ', 'i'))):
                 yield short
+
+
+def _screens(display):
+    """Keep a reviewed screen in front of the processor, even when space is tight."""
+    yield display
+    if not display:
+        return
+    compact = re.sub(r'\bTouchscreen\b', 'Touch', display, flags=re.I)
+    yield compact
+    size = re.search(r'\b(\d{1,2}(?:\.\d+)?)\s*(?:"|″|-?inch(?:es)?\b)', display, re.I)
+    if size:
+        inches = size[1] + '"'
+        rest = ' '.join(token for token in compact.split()
+                        if token.lower() not in ('ips', 'anti-glare', 'display'))
+        if rest != compact:
+            yield rest
+        if re.search(r'\bTouch\b', compact, re.I):
+            yield inches + ' Touch'
+        yield inches
+
+
+def _item_name(brand, series, display, cpu, audience):
+    # Compose once without any offer data. Never sacrifice the audience or software.
+    label = '' if re.search(r'\b' + re.escape(audience) + r'\b', series, re.I) else audience
+    screens = tuple(dict.fromkeys(_screens(display)))
+    processors = tuple(dict.fromkeys(_cpu_names(cpu)))
+    # Try the reviewed family names first. Use the exact short model alone only
+    # if no family name fits, never a truncated model or a long Snapdragon code.
+    model = processors[-1].split()[-1]
+    fallback = ()
+    if 'snapdragon' not in cpu.lower() and re.fullmatch(r'(?:i[3579]-|[A-Z])?\d{3,5}[A-Z]{0,4}', model, re.I):
+        fallback = (model,)
+    for names in (processors, fallback):
+        for screen in screens:
+            lead = ' '.join(filter(None, (brand, series, screen)))
+            for processor in names:
+                name = ', '.join(filter(None, (lead, processor, label, SOFTWARE)))
+                if len(name) <= NAME_LIMIT:
+                    return name
+    raise ValueError('Shorten the reviewed series, display or CPU wording to fit Item Name')
+
+
+def _product_types(kind):
+    """Use compact form factors before sacrificing space reserved for the offer."""
+    yield kind
+    if re.search(r'\b2-in-1\b', kind, re.I):
+        yield '2-in-1'
+    if re.search(r'\bAll-in-One\b', kind, re.I):
+        yield 'AIO'
+    if re.search(r'\bMini PC\b', kind, re.I):
+        yield 'Mini PC'
+    if re.search(r'\b(?:Laptop|Notebook)\b', kind, re.I):
+        yield 'Laptop'
+    yield 'PC'
 
 
 def build_title(product):
@@ -62,36 +117,27 @@ def build_title(product):
         raise ValueError('Title features must be an ordered list')
     features = [_text(feature, 'feature') for feature in features]
     display = _text(spec.get('display'), 'display') if spec.get('display') or 'laptop' in kind.lower() else ''
-    words = [brand, series]
-    if not re.search(r'\b' + re.escape(audience) + r'\b', series + ' ' + kind, re.I):
-        words.append(audience)
-    words.append(kind)
-    heading = ' '.join(words)
+    name = _item_name(brand, series, display, cpu, audience)
+    kind = re.sub(r'\b' + re.escape(audience) + r'\b', '', kind, flags=re.I).strip()
+    if not kind:
+        raise ValueError('Product type must identify the computer, not just its audience')
+    limit = min(HIGHLIGHT_LIMIT, FULL_LIMIT - len(name) - 2)
     suffix = GIFT if five_piece_offer(product.get('giftSet')) else ''
-    tail = title_fragment(product) + ', Windows 11 Pro' + suffix
-    if len(tail) > HIGHLIGHT_LIMIT:
-        raise ValueError('Required customization choices exceed the Item Highlight limit')
-    # The offer must never change Item Name. Try shorter CPU wording before
-    # moving the display to the head of the feature list.
-    for screen in dict.fromkeys((display, '')):
-        for processor in _cpu_names(cpu):
-            name = ', '.join(filter(None, (heading, screen, processor)))
-            limit = min(HIGHLIGHT_LIMIT, FULL_LIMIT - len(name) - 2)
-            if len(name) <= NAME_LIMIT and len(tail) <= limit:
-                break
-        else:
-            continue
-        break
+    ending = 'Windows 11 Pro' + suffix
+    for form in dict.fromkeys(_product_types(kind)):
+        options = title_fragment(product, form)
+        if len(', '.join((options, ending))) <= limit:
+            break
     else:
-        raise ValueError('Shorten the reviewed marketing series or product type to fit Item Name')
-    if display and not screen:
-        features.insert(0, display)
+        raise ValueError('Required customization choices exceed the Item Highlight limit')
     chosen = []
     for feature in features:
-        if feature not in chosen and len(', '.join([*chosen, feature, tail])) <= limit:
+        if feature not in chosen and len(', '.join([options, *chosen, feature, ending])) <= limit:
             chosen.append(feature)
-    highlight = ', '.join([*chosen, tail])
+    highlight = ', '.join([options, *chosen, ending])
     full = name + ', ' + highlight
+    if len(re.findall(r'\b' + re.escape(audience) + r'\b', full, re.I)) != 1:
+        raise ValueError('The reviewed audience must occur once in Item Name')
     for code in (identity.get('oemModel'), identity.get('partNumber'), identity.get('sku')):
         if code and re.search(
                 r'(?<!\w)' + re.escape(str(code)) + r'(?!\w)', full, re.I):
@@ -111,7 +157,7 @@ def validate_title(values, product):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('product', type=Path, help='Directory with product-facts.json and research-ledger.json')
-    parser.add_argument('--verify-workbook', type=Path, help='Read back expanded Amazon Template G8 and H8')
+    parser.add_argument('--verify-workbook', type=Path, help='Check the saved draft or expanded Amazon title fields')
     args = parser.parse_args()
     from product_metadata import listing_view
     from research_export import load_ledger
@@ -122,8 +168,20 @@ def main():
         import openpyxl
         book = openpyxl.load_workbook(args.verify_workbook, read_only=True)
         try:
-            sheet = book['Template']
-            validate_title({'Item Name': sheet['G8'].value, 'Item Highlight': sheet['H8'].value}, product)
+            if 'Product Details' in book.sheetnames:
+                sheet = book['Product Details']
+                values = {}
+                for field in ('Item Name', 'Item Highlight'):
+                    columns = [c.column for c in sheet[1] if c.value == field]
+                    if len(columns) != 1:
+                        raise ValueError('Expected one Product Details header for ' + field)
+                    values[field] = sheet.cell(3, columns[0]).value
+            elif 'Template' in book.sheetnames:
+                sheet = book['Template']
+                values = {'Item Name': sheet['G8'].value, 'Item Highlight': sheet['H8'].value}
+            else:
+                raise ValueError('Expected a Product Details or Template worksheet')
+            validate_title(values, product)
         finally:
             book.close()
     print(json.dumps(result, ensure_ascii=False, indent=2))
