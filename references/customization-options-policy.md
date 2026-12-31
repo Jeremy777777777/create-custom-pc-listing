@@ -1,6 +1,6 @@
 # Customization in titles, bullets and descriptions
 
-For **CUSTOMIZED_OEM** listings, derive the [two-field title](listing-style-guide.md#title), [fourth bullet](listing-style-guide.md#five-bullets) and HTML capacity section from the same confirmed options and reviewed memory evidence. The separate [MegaPC own-brand](megapc-own-brand-mini-pc.md) and [PT05 image](universal-customization-image.md) rules remain in effect.
+For **CUSTOMIZED_OEM** listings, derive the [two-field title](listing-style-guide.md#title), [fourth bullet](listing-style-guide.md#five-bullets) and [RAM and SSD description headings](listing-style-guide.md#description) from the same confirmed options and reviewed memory evidence. The separate [MegaPC own-brand](megapc-own-brand-mini-pc.md) and [PT05 image](universal-customization-image.md) rules remain in effect.
 
 ## Required customer copy
 
@@ -15,7 +15,7 @@ Keep the verified audience and Microsoft 365 in Item Name. Start Item Highlight 
 
 Choose the RAM branch from verified replaceability and use the exact researched type. When `replaceable` is true, show all four RAM choices with that type. When false, show only installed capacity and type in the title, including fixed LPDDR4, LPDDR4X, LPDDR5, LPDDR5X or soldered DDR at its actual generation. Always include all four SSD choices. A fixed-memory title fragment can read `MegaPC Customized Laptop 16GB LPDDR5X, 512GB/1TB/2TB/4TB SSD`.
 
-In bullet 4, explain how extra RAM helps multitasking and a larger SSD holds more local files. For fixed memory, explain that only the SSD is selectable. Keep the same RAM branch, type and SSD choices in all three accessory variants. Preserve the existing HTML capacity section, OEM identity, Windows 11 Pro and final Warranty and Disclosure section.
+In bullet 4 and the description, explain how extra RAM helps multitasking and a larger SSD holds more local files. Use the two phrases from `customization_policy.fragments` as separate description headings, each followed by its own guidance. For fixed memory, give the installed capacity and exact type and explain that only the SSD is selectable. Keep the same choices for the computer alone and both JTD sets.
 
 Each capacity is an alternative configuration. Never imply the choices are all installed or represent a measured maximum. Numeric attributes and `selectedBaseConfiguration` keep the actual sold base values.
 
@@ -44,7 +44,7 @@ This is an illustrative shape, not evidence for a product. Preserve actual searc
 
 `product_metadata.listing_view` derives its customization view from the selected ledger and rejects stale or unbound research. `research_export.py --write-workbook --stage LISTING_DRAFT` requires verified RAM research before writing customized listings. Incomplete research can still be delivered as a partial Research Review.
 
-Pass the reviewed `listing_view(product, ledger)[0]` to `customization_title.build_title` for the complete title pair. Use [the bullet generator](listing-style-guide.md#generate-and-verify-the-five-paragraphs) for the complete five paragraphs. Compare each saved field against the same evidence, including installed capacities, storage medium, CPU, VRAM and exact RAM generation.
+Pass the reviewed `listing_view(product, ledger)[0]` to `customization_title.build_title`, `customization_bullets.build_bullets` and `customization_description.build_description`. Use the complete generated values for the two title fields, five bullets and HTML description. Compare each saved field against the same evidence, including installed capacities, storage medium, CPU, VRAM and exact RAM generation.
 
 Read-only legacy workbooks without this annotation remain explicitly historical/base-only; they do not gain current-policy compliance. Do not rewrite existing product deliveries or image galleries during workflow maintenance; the image extension applies to new complete customized series or explicitly scoped PT05/full-gallery revisions. Apply the new policy when generating or explicitly revising customized listing copy. Own-brand products retain their independent copy and sold-capacity rules.
 

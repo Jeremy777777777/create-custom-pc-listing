@@ -103,20 +103,62 @@ Both sets include a mouse, mouse pad, 7-in-1 USB-C hub and multi-head charging c
 
 ## Description
 
-Store the following HTML structure as literal text in the workbook's existing Product Description Value cell, following the user's 2026-10-07 decision. Bold the opening identity and every section heading with `<strong>`. Use one `<br/>` between a section heading and its body, and two `<br/><br/>` after the identity and between sections. Actual newlines in the example only make the source readable; the tags control displayed breaks. A single-line HTML string is preferred for reproducible output. Do not use Markdown bold, heading backslashes, `</br>` or Excel-only font styling as the saved description format.
+For `CUSTOMIZED_OEM`, use short headings and show how specific hardware helps the buyer work or study. Use the same reviewed facts, [capacity choices](customization-options-policy.md#required-customer-copy) and top-level `giftSet` as the title and five bullets. The [own-brand route](megapc-own-brand-mini-pc.md) keeps its separate wording.
 
-```html
-<strong>MegaPC Custom [Product Type] — Created Using [OEM Model]</strong><br/><br/>
-<strong>[Primary Benefit]</strong><br/>[Verified specification and its practical value.]<br/><br/>
-<strong>[Processor / Graphics]</strong><br/>[Verified base hardware and appropriate tasks.]<br/><br/>
-<strong>[Memory & Storage]</strong><br/>[Required SSD options; RAM options plus researched type if replaceable, otherwise actual fixed RAM capacity/type; explain what the buyer can select.]<br/><br/>
-<strong>[Experience & Connectivity]</strong><br/>[Relevant verified computer capabilities.]<br/><br/>
-<strong>Windows 11 Pro</strong><br/>[Fixed seller OS; no implied Office or paid Copilot entitlement.]<br/><br/>
-<strong>Warranty and Disclosure</strong><br/>[Insert the complete mandatory warranty text without rewriting it.]
+### Prepare the hardware sections
+
+Add `customizationDescription` to the top level of `product-facts.json`. Supply plain text for each active heading and body. Include the literal placeholder `{cpu}` once in `performance.body`. The generator inserts `identity.cpu` and supplies all configuration, software, accessory and warranty text. Keep those seller claims out of the hardware sections.
+
+The HP OmniBook 3 example uses `identity.oemModel` of `16-bu0007dx` and `identity.cpu` of `Intel Core Ultra 7 255U`. For other models, write fresh sections from verified facts. A desktop could lead with its compact size and explain how to connect a monitor. Do not carry over another model's screen, camera, ports or performance claims.
+
+```json
+{
+  "customizationDescription": {
+    "primary": {
+      "heading": "See More on a 16-inch 2K Touchscreen",
+      "body": "Keep a PDF and your notes side by side on the 1920 x 1200 anti-glare IPS display. Scroll through long reports by touch on the 16:10 screen and enter figures with the numeric keypad."
+    },
+    "performance": {
+      "heading": "Multitask Across Apps",
+      "body": "Follow a live lecture, check references and update your notes with the 12-core {cpu} processor and integrated Intel Graphics."
+    },
+    "experience": {
+      "heading": "Video Calls with a Privacy Shutter",
+      "body": "Join a class or client meeting with the 1080p HDR webcam and dual microphones. Slide the physical privacy shutter closed when the call ends."
+    },
+    "connectivity": {
+      "heading": "Expand Your Workspace",
+      "body": "Connect a monitor via HDMI 2.1 or either USB-C port with DisplayPort 1.4. Both USB-A ports stay free for other devices. Join a Wi-Fi 7 network and pair a Bluetooth headset."
+    },
+    "combined": {
+      "heading": "Video Calls and External Displays",
+      "body": "Join calls over Wi-Fi 7 with the 1080p HDR webcam and dual microphones. Close the privacy shutter afterward. Connect a monitor via HDMI 2.1 or USB-C with DisplayPort 1.4."
+    }
+  }
+}
 ```
 
-Escape special characters in copy when needed (`&amp;`, `&lt;`, `&gt;`); preserve visible facts and punctuation. Do not wrap or rewrite the fixed warranty paragraph, add text after it or add trailing break tags. Validate balanced strong tags, break separators and the exact final warranty paragraph using scripts/warranty_policy.py. The workbook stores HTML text; Excel itself need not render it as formatted text. Amazon publication rendering is a separate check, not a promised outcome of the stored format.
+### Review the generated sections in order
 
-Sections may be combined/omitted when irrelevant; Warranty and Disclosure is last. Do not present OS upgrades as buyer-selectable software customization or state that all software remains factory configured. Other hardware stays factory configured, with actual RAM/storage changes described accurately. No unsupported FPS, battery/runtime, compatibility, thermal or security guarantees. Hardware identity/type facts must agree across outputs. Customer-copy option lists are seller choices; numeric attributes and unchanged image recipes retain their installed base scope. Run [compliance-rules.md](compliance-rules.md) before marking publication ready.
+1. Check the product type, manufacturer, series and model in the bold opening identity. This example begins with `MegaPC Custom Laptop — Created Using HP OmniBook 3 16-bu0007dx`.
+2. Read `primary` and `performance` against the evidence for the specific computer.
+3. Match the separate RAM and SSD headings to bullet 4. In this example the headings are `8GB / 16GB / 32GB / 64GB DDR5 RAM Options` and `512GB / 1TB / 2TB / 4TB SSD Options`. The text explains how to choose each. For fixed RAM, show its installed capacity and exact type alongside `RAM (Fixed)` and explain that only the SSD is selectable. Keep the numeric attributes at the sold base values.
+4. Check the software section against [bullet 5](#select-the-fifth-bullet) and the [seller's software policy](confirmed-catalog-defaults.md#seller-policy). All offers include Windows 11 Pro and the full version of Microsoft 365.
+5. Use the sections for the actual offer from the table below. Only the active sections are required.
+6. End with `Warranty and Disclosure`. Substitute only the verified manufacturer in [the fixed paragraph](confirmed-catalog-defaults.md#seller-policy). Compare it exactly with bullet 1 and Warranty Description. Leave no extra text or break tags after the warranty.
 
-Warranty and Disclosure wording is directly confirmed by the user on 2026-10-05. Use the fixed paragraph unchanged in all three locations, with only the manufacturer substituted; no style/model exception. Run scripts/warranty_policy.py validation through check-workbooks.py for Listing workbooks. OEM applicability and actual seal-opening/customization consistency remain seller manual publication checks, not blockers to draft generation.
+| Offer | Hardware sections after software | JTD 5-Piece Accessory Bundle |
+| --- | --- | --- |
+| No confirmed set | `experience`, then `connectivity` | Omit the section. |
+| Verified `jtd` | `combined` | Include the four shared items and a separate USB-C cable. |
+| Verified `jtd-stylus` | `combined` | Include the four shared items and a stylus pen. |
+
+Both sets include a mouse, mouse pad, 7-in-1 USB-C hub and multi-head charging cable. Check the [same verified variant and source as bullet 5](#select-the-fifth-bullet). Only describe using the pen on the computer's screen when touch support is verified.
+
+### Generate and verify the saved description
+
+1. Run `python scripts/customization_description.py <product-directory>`. Review `product_description` and its `length`. Keep the complete HTML within 2,000 characters. If necessary, shorten the reviewed hardware text and regenerate. Preserve all capacity choices, software, applicable accessories and the complete warranty.
+2. Record `product_description` unchanged in the ledger under `Product Details` → `Product Description`. The workbook holds a single line of literal HTML. Use `<strong>` for the identity and headings, `<br/>` between each heading and body, and `<br/><br/>` after the identity and between sections. Let the generator escape special characters such as `&`. Keep Markdown and Excel styling out of this cell.
+3. Run `python scripts/customization_description.py <product-directory> --verify-workbook <file>`. Check the row 3 value under the row 1 header in `Product Details` or `Template!AF8` in the expanded Amazon workbook. Correct any mismatch at its source and regenerate. Retain the full workbook and warranty checks.
+
+Before publication, review [compliance](compliance-rules.md), including actual hardware changes, seal opening, manufacturer warranty applicability and channel rendering. Keep unsupported FPS, battery life, compatibility, thermal and security promises out of the copy. Draft checks alone cannot establish publication eligibility.

@@ -2,40 +2,17 @@
 import argparse
 import json
 from pathlib import Path
-import re
 
-from customization_policy import GIFT_FIFTH_ITEM, copy_texts, five_piece_offer
+from customization_policy import GIFT_FIFTH_ITEM, SOFTWARE, copy_texts, gift_variant, reviewed_hardware
 from customer_visible_content import validate_customer_text
 from listing_mode import CUSTOM, resolve
 from warranty_policy import render as warranty
 
 
-SOFTWARE = 'MegaPC includes Windows 11 Pro and the full version of Microsoft 365.'
-OFFER_TEXT = re.compile(
-    r'\b(?:MegaPC|JTD|bundle|gift|accessories|warranty|Windows|Win\s*11|Microsoft\s*(?:365|Office)'
-    r'|Office\s*(?:365|20\d\d)|M365|lifetime|subscription|trial|RAM|SSD|(?:LP)?DDR\w*'
-    r'|stylus(?: pen)?|multi-head charging cable|USB-C cable|7-in-1 USB-C hub|mouse pad)\b'
-    r'|\d+\s*(?:GB|TB)\b(?!\s+(?:GDDR\d\w*|VRAM)\b)', re.I)
-
-
-def _reviewed(value, field):
-    """Keep free-form hardware benefits separate from controlled seller claims."""
-    if not isinstance(value, str) or not value.strip() or re.search(r'[\r\n\t<>•]', value):
-        raise ValueError('Expected one reviewed line for ' + field)
-    value = ' '.join(value.split())
-    validate_customer_text(value)
-    if OFFER_TEXT.search(value):
-        raise ValueError('Unexpected configuration or seller offer in ' + field)
-    return value
-
-
 def _software_and_accessories(product, connectivity):
-    offer = five_piece_offer(product.get('giftSet'))
-    if offer is None:
+    variant = gift_variant(product)
+    if variant is None:
         return f'Windows 11 Pro & Versatile Connectivity — {SOFTWARE} {connectivity}'
-    variant, source = offer.get('variant'), offer.get('source')
-    if variant is None or not isinstance(source, str) or not source.strip():
-        raise ValueError('Identify the verified five-piece giftSet variant and source before naming accessories')
     return (f'Windows 11 Pro & JTD 5-Piece Accessory Bundle — {SOFTWARE} '
             'The bundle adds a mouse, mouse pad, 7-in-1 USB-C hub, multi-head charging cable '
             f'and {GIFT_FIFTH_ITEM[variant]}. {connectivity}')
@@ -52,11 +29,11 @@ def build_bullets(product):
         raise ValueError('Verified OEM identity required for customized bullets')
     if 'giftSet' in spec:
         raise ValueError('Use giftSet at the top level of the product record')
-    heading = _reviewed(spec['primary'].get('heading'), 'primary heading')
-    benefit = _reviewed(spec['primary'].get('body'), 'primary benefit')
-    cpu = _reviewed(identity.get('cpu'), 'CPU')
-    performance = _reviewed(spec.get('performance'), 'performance')
-    connectivity = _reviewed(spec.get('connectivity'), 'connectivity')
+    heading = reviewed_hardware(spec['primary'].get('heading'), 'primary heading')
+    benefit = reviewed_hardware(spec['primary'].get('body'), 'primary benefit')
+    cpu = reviewed_hardware(identity.get('cpu'), 'CPU')
+    performance = reviewed_hardware(spec.get('performance'), 'performance')
+    connectivity = reviewed_hardware(spec.get('connectivity'), 'connectivity')
     bullets = [
         warranty(identity.get('oemBrand')),
         f'{heading} — {benefit}',
