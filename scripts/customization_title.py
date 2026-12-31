@@ -135,6 +135,15 @@ def build_title(product):
         if feature not in chosen and len(', '.join([options, *chosen, feature, ending])) <= limit:
             chosen.append(feature)
     highlight = ', '.join([options, *chosen, ending])
+    # Enrich an existing verified feature only when the ordinary title has
+    # spare room. Never displace another feature or change either JTD title.
+    if not suffix and '1080p Webcam' in chosen and '1080p HDR Webcam' not in chosen:
+        hdr = spec.get('webcamHDR', False)
+        if not isinstance(hdr, bool):
+            raise ValueError('webcamHDR must be a verified boolean')
+        if hdr and len(highlight) + len('HDR ') <= limit:
+            chosen[chosen.index('1080p Webcam')] = '1080p HDR Webcam'
+            highlight = ', '.join([options, *chosen, ending])
     full = name + ', ' + highlight
     if len(re.findall(r'\b' + re.escape(audience) + r'\b', full, re.I)) != 1:
         raise ValueError('The reviewed audience must occur once in Item Name')

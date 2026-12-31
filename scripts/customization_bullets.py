@@ -9,13 +9,15 @@ from listing_mode import CUSTOM, resolve
 from warranty_policy import render as warranty
 
 
-def _software_and_accessories(product, connectivity):
+def _software_and_accessories(product, spec):
     variant = gift_variant(product)
     if variant is None:
-        return f'Windows 11 Pro & Versatile Connectivity — {SOFTWARE} {connectivity}'
-    return (f'Windows 11 Pro & JTD 5-Piece Accessory Bundle — {SOFTWARE} '
-            'The bundle adds a mouse, mouse pad, 7-in-1 USB-C hub, multi-head charging cable '
-            f'and {GIFT_FIFTH_ITEM[variant]}. {connectivity}')
+        connectivity = reviewed_hardware(spec.get('connectivity'), 'connectivity')
+        return f'Software & Connectivity — {SOFTWARE} {connectivity}'
+    fifth = GIFT_FIFTH_ITEM[variant]
+    label = f'a separate {fifth}' if variant == 'jtd' else f'a {fifth}'
+    return (f'JTD 5-Piece Accessory Bundle & Software — {SOFTWARE} '
+            f'The set adds a mouse, mouse pad, 7-in-1 USB-C hub, multi-head charging cable and {label}.')
 
 
 def build_bullets(product):
@@ -33,13 +35,12 @@ def build_bullets(product):
     benefit = reviewed_hardware(spec['primary'].get('body'), 'primary benefit')
     cpu = reviewed_hardware(identity.get('cpu'), 'CPU')
     performance = reviewed_hardware(spec.get('performance'), 'performance')
-    connectivity = reviewed_hardware(spec.get('connectivity'), 'connectivity')
     bullets = [
         warranty(identity.get('oemBrand')),
         f'{heading} — {benefit}',
         f'{cpu} Performance — {performance}',
         copy_texts(product)['bullet'],
-        _software_and_accessories(product, connectivity),
+        _software_and_accessories(product, spec),
     ]
     joined = '\n\n'.join(bullets)
     validate_customer_text(joined)

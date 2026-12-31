@@ -21,36 +21,42 @@ import test_customization_policy as fixtures
 import warranty_policy
 
 
+RAM_GUIDE = ('Consider 8GB for browsing and email or 16GB for video calls with several apps open. '
+             'For large datasets or heavier multitasking, consider 32GB or 64GB.')
+SSD_GUIDE = ('Consider 512GB for documents and everyday files or 1TB for recorded classes and photos. '
+             'Choose 2TB or 4TB for a larger offline video library.')
+
+
 def product(variant=None):
     p = bullets.product(variant)
     p['customizationDescription'] = {
         'primary': {
-            'heading': 'See More on a 16-inch 2K Touchscreen',
-            'body': 'Keep a PDF and your notes side by side on the 1920 x 1200 anti-glare IPS display. '
-                    'Scroll through long reports by touch on the 16:10 screen and enter figures with the numeric keypad.'},
+            'heading': 'More Room for Reports and Notes',
+            'body': 'Keep a PDF open beside your notes on the 16-inch 2K IPS touchscreen. '
+                    'The 16:10 layout gives you extra vertical space for long documents.'},
         'performance': {
             'heading': 'Multitask Across Apps',
-            'body': 'Follow a live lecture, check references and update your notes with the 12-core {cpu} '
-                    'processor and integrated Intel Graphics.'},
+            'body': 'The {cpu} and integrated Intel Graphics let you follow an online lecture '
+                    'while checking sources and updating your notes.'},
         'experience': {
-            'heading': 'Video Calls with a Privacy Shutter',
-            'body': 'Join a class or client meeting with the 1080p HDR webcam and dual microphones. '
-                    'Slide the physical privacy shutter closed when the call ends.'},
-        'connectivity': {
-            'heading': 'Expand Your Workspace',
-            'body': 'Connect a monitor via HDMI 2.1 or either USB-C port with DisplayPort 1.4. '
-                    'Both USB-A ports stay free for other devices. Join a Wi-Fi 7 network and pair a Bluetooth headset.'},
-        'combined': {
-            'heading': 'Video Calls and External Displays',
+            'heading': 'Video Calls and Privacy',
             'body': 'Join calls over Wi-Fi 7 with the 1080p HDR webcam and dual microphones. '
-                    'Close the privacy shutter afterward. Connect a monitor via HDMI 2.1 or USB-C with DisplayPort 1.4.'},
+                    'Slide the privacy shutter closed when you finish.'},
+        'connectivity': {
+            'heading': 'Desk Setup',
+            'body': 'Both 10 Gbps USB-C ports support charging and DisplayPort 1.4. '
+                    'Use HDMI 2.1 for a monitor and the two 5 Gbps USB-A ports for peripherals.'},
+        'combined': {
+            'heading': 'Calls and Connections',
+            'body': 'Use the 1080p HDR webcam for calls. Connect a monitor via HDMI 2.1 or either 10 Gbps USB-C port. '
+                    'Both USB-C ports also support charging.'},
     }
     return p
 
 
 class DescriptionTests(unittest.TestCase):
     def test_approved_three_offers_and_section_order(self):
-        for variant, length in ((None, 1931), ('jtd', 1962), ('jtd-stylus', 1956)):
+        for variant, length in ((None, 1828), ('jtd', 1889), ('jtd-stylus', 1883)):
             with self.subTest(variant=variant):
                 p = product(variant)
                 before = copy.deepcopy(p)
@@ -63,19 +69,24 @@ class DescriptionTests(unittest.TestCase):
                 sections = text.split('<br/><br/>')
                 self.assertEqual(len(sections), 9)
                 self.assertEqual(sections[0], '<strong>MegaPC Custom Laptop — Created Using HP OmniBook 3 16-bu0007dx</strong>')
-                self.assertIn('16-inch 2K Touchscreen', sections[1])
+                self.assertIn('16-inch 2K IPS touchscreen', sections[1])
                 self.assertIn(p['identity']['cpu'], sections[2])
-                self.assertIn(bullets.SOFTWARE, sections[5])
+                self.assertEqual(sections[5], '<strong>From Spreadsheet to Presentation</strong><br/>'
+                                 f'{bullets.SOFTWARE} Draft a report in Word, check figures in Excel '
+                                 'and present your findings in PowerPoint.')
                 self.assertEqual(text.count('Microsoft 365'), 1)
                 expected = warranty_policy.render('HP')
                 self.assertEqual(sections[-1], '<strong>Warranty and Disclosure</strong><br/>' + expected)
                 warranty_policy.validate_copy('HP', build_bullets(p)['bullet_point'], text, expected)
                 if not variant:
-                    self.assertIn('Video Calls with a Privacy Shutter', sections[6])
-                    self.assertIn('Expand Your Workspace', sections[7])
+                    self.assertIn('Video Calls and Privacy', sections[6])
+                    self.assertIn('Desk Setup', sections[7])
+                    self.assertIn('10 Gbps USB-C', sections[7])
+                    self.assertIn('5 Gbps USB-A', sections[7])
                     self.assertNotRegex(text, r'(?i)JTD|bundle|stylus|mouse|cable|hub')
                     continue
-                self.assertIn('Video Calls and External Displays', sections[6])
+                self.assertIn('Calls and Connections', sections[6])
+                self.assertIn('10 Gbps USB-C', sections[6])
                 self.assertTrue(sections[7].startswith('<strong>JTD 5-Piece Accessory Bundle</strong><br/>'))
                 for item in ('mouse and mouse pad', '7-in-1 USB-C hub', 'multi-head charging cable'):
                     self.assertEqual(sections[7].count(item), 1)
@@ -117,8 +128,33 @@ class DescriptionTests(unittest.TestCase):
                         self.assertIn(label, fourth)
                         self.assertIn(label.removesuffix(' Options').removesuffix(' RAM (Fixed)').replace(' / ', '/'),
                                       highlight)
-                    if not replaceable:
-                        self.assertNotRegex(text, r'8GB|64GB|RAM Options|more RAM|RAM and SSD you select')
+                    self.assertEqual(options[1].split('<br/>')[1], SSD_GUIDE)
+                    if replaceable:
+                        self.assertEqual(options[0].split('<br/>')[1], RAM_GUIDE)
+                    else:
+                        self.assertIn('Only the SSD', options[0])
+                        self.assertNotRegex(text, r'8GB|16GB|64GB|RAM Options|more RAM|RAM and SSD you select')
+
+    def test_buying_advice_cannot_replace_sold_values_or_change_tiers(self):
+        for replaceable, kind in ((True, 'DDR5'), (False, 'LPDDR5X')):
+            with self.subTest(memory=kind), tempfile.TemporaryDirectory() as scratch:
+                fixture = fixtures.CustomizationTests()
+                data, _, view, _ = fixture.fixture(Path(scratch), replaceable, kind)
+                projected = fixture.projection(data)
+                desc = projected[('Product Details', 'Product Description')]
+                text = desc['value']
+                self.assertIn(SSD_GUIDE, text)
+                self.assertEqual(RAM_GUIDE in text, replaceable)
+                validate_listing(projected, view)
+                self.assertEqual(projected[('Product Details', 'RAM Memory Installed')]['value'], 16)
+                self.assertEqual(projected[('Product Details', 'Hard Disk Size')]['value'], 256)
+                for bad in (text.replace(SSD_GUIDE, ''), text.replace('2TB or 4TB', '2TB or 8TB'),
+                            text.replace(RAM_GUIDE, '') if replaceable else text.replace(SSD_GUIDE, RAM_GUIDE),
+                            text.replace(SSD_GUIDE, SSD_GUIDE + ' Includes 4TB SSD.')):
+                    self.assertNotEqual(text, bad)
+                    desc['value'] = bad
+                    with self.assertRaises(ValueError):
+                        validate_listing(projected, view)
 
     def test_only_the_chosen_offers_hardware_sections_are_required(self):
         for variant, inactive in ((None, ['combined']), ('jtd', ['experience', 'connectivity'])):

@@ -21,15 +21,17 @@ import warranty_policy
 
 
 SOFTWARE = 'MegaPC includes Windows 11 Pro and the full version of Microsoft 365.'
-CONNECTIVITY = 'Connect an external display through HDMI 2.1 or either USB-C port.'
+CONNECTIVITY = 'Connect a monitor through HDMI 2.1 or either USB-C port.'
 
 
 def product(variant=None):
     p = example()
     p['customizationBullets'] = {
         'primary': {'heading': '16-inch 2K IPS Touchscreen',
-                    'body': 'Scroll through spreadsheets by touch and enter figures on the numeric keypad.'},
-        'performance': 'Use the 12-core processor for multitasking during video calls.',
+                    'body': 'Review spreadsheets on the 1920 x 1200 anti-glare display. '
+                            'Scroll through rows by touch and enter figures with the numeric keypad.'},
+        'performance': 'The 12-core processor reaches up to 5.2 GHz. Join calls over Wi-Fi 7 with the '
+                       '1080p HDR webcam, then close the privacy shutter.',
         'connectivity': CONNECTIVITY,
     }
     if variant:
@@ -41,8 +43,11 @@ class BulletTests(unittest.TestCase):
     def test_only_fifth_bullet_changes_across_three_offers(self):
         common = build_bullets(product())['bullets'][:4]
         self.assertEqual(common[0], warranty_policy.render('HP'))
-        self.assertTrue(common[1].startswith('16-inch 2K IPS Touchscreen — Scroll through'))
-        self.assertTrue(common[2].startswith('Intel Core Ultra 7 255U Performance — Use the 12-core'))
+        self.assertTrue(common[1].startswith('16-inch 2K IPS Touchscreen — Review spreadsheets'))
+        self.assertTrue(common[2].startswith('Intel Core Ultra 7 255U Performance — The 12-core'))
+        self.assertEqual(common[3], 'Customizable DDR5 Memory & SSD Storage — Choose from '
+                         '8GB / 16GB / 32GB / 64GB DDR5 RAM Options and 512GB / 1TB / 2TB / 4TB SSD Options. '
+                         'MegaPC installs your selected configuration before shipping.')
         for variant in (None, 'jtd', 'jtd-stylus'):
             with self.subTest(variant=variant):
                 p = product(variant)
@@ -56,17 +61,24 @@ class BulletTests(unittest.TestCase):
                 self.assertEqual(result['bullet_point'].count('Microsoft 365'), 1)
                 last = bullets[4]
                 self.assertIn(SOFTWARE, last)
-                self.assertIn(CONNECTIVITY, last)
                 if not variant:
-                    self.assertTrue(last.startswith('Windows 11 Pro & Versatile Connectivity — '))
+                    self.assertEqual(last, f'Software & Connectivity — {SOFTWARE} {CONNECTIVITY}')
                     self.assertNotRegex(last, r'(?i)JTD|bundle|accessor|mouse|stylus|cable|hub')
                     continue
-                self.assertTrue(last.startswith('Windows 11 Pro & JTD 5-Piece Accessory Bundle — '))
-                for part in ('mouse pad', '7-in-1 USB-C hub', 'multi-head charging cable'):
-                    self.assertIn(part, last)
-                self.assertEqual(last.lower().count('mouse'), 2)
-                self.assertEqual('USB-C cable' in last, variant == 'jtd')
-                self.assertEqual('stylus pen' in last.lower(), variant == 'jtd-stylus')
+                fifth = 'a separate USB-C cable' if variant == 'jtd' else 'a stylus pen'
+                self.assertEqual(last, f'JTD 5-Piece Accessory Bundle & Software — {SOFTWARE} '
+                                 'The set adds a mouse, mouse pad, 7-in-1 USB-C hub, multi-head charging cable '
+                                 f'and {fifth}.')
+
+    def test_only_standard_offer_requires_connectivity_in_bullet_five(self):
+        for variant in ('jtd', 'jtd-stylus'):
+            p = product(variant)
+            expected = build_bullets(p)
+            del p['customizationBullets']['connectivity']
+            self.assertEqual(build_bullets(p), expected)
+            del p['giftSet']
+            with self.assertRaises(ValueError):
+                build_bullets(p)
 
     def test_all_offers_preserve_title_choices_and_verified_fixed_ram(self):
         configurations = [(True, 'DDR4'), (True, 'DDR5'), (False, 'DDR5'),
@@ -84,9 +96,11 @@ class BulletTests(unittest.TestCase):
                     if replaceable:
                         self.assertIn(f'8GB / 16GB / 32GB / 64GB {kind} RAM Options', fourth)
                         self.assertIn(f'8GB/16GB/32GB/64GB {kind} RAM', title)
+                        self.assertTrue(fourth.endswith('MegaPC installs your selected configuration before shipping.'))
                     else:
                         self.assertIn(f'32GB {kind} RAM (Fixed)', fourth)
                         self.assertIn(f'32GB {kind},', title)
+                        self.assertTrue(fourth.endswith('MegaPC installs the SSD you select before shipping.'))
                         self.assertNotRegex(fourth, r'8GB|64GB|RAM Options|[Cc]ustomizable (?:\w+ )?(?:RAM|Memory)')
 
     def test_unresolved_memory_and_own_brand_cannot_generate_oem_bullets(self):
@@ -127,6 +141,7 @@ class BulletTests(unittest.TestCase):
         validate_bullets(text, p)
         for bad in (text.replace('1-year', '2-year'), text.replace('32GB / ', ''),
                     text.replace('2TB / ', ''), text.replace('full version', 'trial version'),
+                    text.replace(' before shipping', ''), text + ' ' + CONNECTIVITY,
                     text.replace('\n\n', '\n'), build_bullets(product('jtd-stylus'))['bullet_point']):
             with self.assertRaises(ValueError):
                 validate_bullets(bad, p)
