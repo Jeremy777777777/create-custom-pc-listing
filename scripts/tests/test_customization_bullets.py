@@ -30,8 +30,8 @@ def product(variant=None):
         'primary': {'heading': '16-inch 2K IPS Touchscreen',
                     'body': 'Review spreadsheets on the 1920 x 1200 anti-glare display. '
                             'Scroll through rows by touch and enter figures with the numeric keypad.'},
-        'performance': 'The 12-core processor reaches up to 5.2 GHz. Join calls over Wi-Fi 7 with the '
-                       '1080p HDR webcam, then close the privacy shutter.',
+        'performance': 'The 12-core processor reaches up to 5.2 GHz. Follow a video meeting while '
+                       'reviewing a spreadsheet and taking notes.',
         'connectivity': CONNECTIVITY,
     }
     if variant:
@@ -44,7 +44,8 @@ class BulletTests(unittest.TestCase):
         common = build_bullets(product())['bullets'][:4]
         self.assertEqual(common[0], warranty_policy.render('HP'))
         self.assertTrue(common[1].startswith('16-inch 2K IPS Touchscreen — Review spreadsheets'))
-        self.assertTrue(common[2].startswith('Intel Core Ultra 7 255U Performance — The 12-core'))
+        self.assertEqual(common[2], 'Intel Core Ultra 7 255U Performance — The 12-core processor reaches up to '
+                         '5.2 GHz. Follow a video meeting while reviewing a spreadsheet and taking notes.')
         self.assertEqual(common[3], 'Customizable DDR5 Memory & SSD Storage — Choose from '
                          '8GB / 16GB / 32GB / 64GB DDR5 RAM Options and 512GB / 1TB / 2TB / 4TB SSD Options. '
                          'MegaPC installs your selected configuration before shipping.')
@@ -65,10 +66,13 @@ class BulletTests(unittest.TestCase):
                     self.assertEqual(last, f'Software & Connectivity — {SOFTWARE} {CONNECTIVITY}')
                     self.assertNotRegex(last, r'(?i)JTD|bundle|accessor|mouse|stylus|cable|hub')
                     continue
-                fifth = 'a separate USB-C cable' if variant == 'jtd' else 'a stylus pen'
-                self.assertEqual(last, f'JTD 5-Piece Accessory Bundle & Software — {SOFTWARE} '
-                                 'The set adds a mouse, mouse pad, 7-in-1 USB-C hub, multi-head charging cable '
-                                 f'and {fifth}.')
+                if variant == 'jtd':
+                    items = ('You get a separate USB-C cable and a multi-head charging cable, '
+                             'plus a mouse, mouse pad and 7-in-1 USB-C hub.')
+                else:
+                    items = ('You get a stylus pen, a mouse, a mouse pad, a 7-in-1 USB-C hub '
+                             'and a multi-head charging cable.')
+                self.assertEqual(last, f'JTD 5-Piece Accessory Bundle & Software — {items} {SOFTWARE}')
 
     def test_only_standard_offer_requires_connectivity_in_bullet_five(self):
         for variant in ('jtd', 'jtd-stylus'):
@@ -139,8 +143,11 @@ class BulletTests(unittest.TestCase):
         self.assertEqual(build_title(p), build_title(product('jtd-stylus')))
         text = build_bullets(p)['bullet_point']
         validate_bullets(text, p)
+        previous = (f'JTD 5-Piece Accessory Bundle & Software — {SOFTWARE} The set adds a mouse, mouse pad, '
+                    '7-in-1 USB-C hub, multi-head charging cable and a separate USB-C cable.')
         for bad in (text.replace('1-year', '2-year'), text.replace('32GB / ', ''),
                     text.replace('2TB / ', ''), text.replace('full version', 'trial version'),
+                    text.rsplit('\n\n', 1)[0] + '\n\n' + previous,
                     text.replace(' before shipping', ''), text + ' ' + CONNECTIVITY,
                     text.replace('\n\n', '\n'), build_bullets(product('jtd-stylus'))['bullet_point']):
             with self.assertRaises(ValueError):

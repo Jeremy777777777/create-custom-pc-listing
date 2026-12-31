@@ -33,15 +33,15 @@ def _hardware_section(spec, key, cpu=None):
 def _bundle(variant, display):
     fifth = GIFT_FIFTH_ITEM[variant]
     if variant == 'jtd':
-        body = ('Use the mouse and mouse pad at your desk and the 7-in-1 USB-C hub to connect peripherals. '
-                f'The set also includes a multi-head charging cable and a separate {fifth}.')
+        body = (f'The kit includes both a multi-head charging cable and a separate {fifth}. '
+                'The set also includes a mouse, mouse pad and 7-in-1 USB-C hub.')
     else:
         # A pen offer alone does not establish a touch display.
         touch = (isinstance(display, str) and re.search(r'\btouch(?:screen)?\b', display, re.I)
                  and not re.search(r'\b(?:non|no|without|not|optional|unknown|unverified|unsupported)\b', display, re.I))
         surface = 'the touchscreen' if touch else 'a compatible touchscreen'
-        body = (f'Use the mouse and mouse pad at your desk or the {fifth} to navigate {surface}. '
-                'The set also includes a 7-in-1 USB-C hub and a multi-head charging cable.')
+        body = (f'Use the {fifth} to navigate {surface}. '
+                'The set also includes a mouse, mouse pad, 7-in-1 USB-C hub and multi-head charging cable.')
     return html_section('JTD 5-Piece Accessory Bundle', body)
 
 
@@ -70,8 +70,8 @@ def build_description(product):
     sections = [
         f'<strong>{escape(name, quote=False)}</strong>',
         _hardware_section(spec, 'primary'),
-        _hardware_section(spec, 'performance', cpu),
         copy_texts(product)['descriptionSection'],
+        _hardware_section(spec, 'performance', cpu),
         html_section('From Spreadsheet to Presentation',
                      SOFTWARE + ' Draft a report in Word, check figures in Excel and present your findings in PowerPoint.'),
     ]

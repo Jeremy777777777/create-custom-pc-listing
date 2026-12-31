@@ -116,13 +116,16 @@ class CustomizationTests(unittest.TestCase):
                     self.assertNotIn(policy.RAM_OPTIONS, text)
                     self.assertIn(policy.SSD_OPTIONS, text)
 
-    def test_video_call_and_library_recommendations_are_not_installed_vram(self):
+    def test_video_call_and_project_recommendations_are_not_installed_vram(self):
         for replaceable, memory_type in ((True, 'DDR5'), (False, 'LPDDR5X')):
             with self.subTest(memory_type=memory_type), tempfile.TemporaryDirectory() as scratch:
                 data, _, view, _ = self.fixture(Path(scratch), replaceable, memory_type)
                 projected = self.projection(data)
                 for key, value in (('Graphics Ram Size', 4), ('Graphics Ram Size Unit', 'GB')):
                     projected['Product Details', key] = {'value': value, 'status': 'VERIFIED'}
+                text = projected['Product Details', 'Product Description']['value']
+                self.assertIn('2TB for multiple video projects', text)
+                self.assertEqual('16GB for video calls' in text, replaceable)
                 self.assertEqual(validate_listing(projected, view)['content'], 'PASS')
                 # A real, contradictory GPU claim outside the buying guidance still fails.
                 view['customizationDescription']['performance']['body'] += ' Includes 8GB VRAM.'

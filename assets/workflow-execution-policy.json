@@ -50,7 +50,7 @@
       "sourceBindings": [
         {
           "path": "references/customization-options-policy.md",
-          "sha256": "ea0f290eddef99d805257add21556c8fc24e286c1c40031b58f6cb73d6dd2a84"
+          "sha256": "4069dd3f881254bbe818a2a49fc47ac7b5347339cc612b39a19d8c559c43fa62"
         }
       ]
     },
@@ -95,7 +95,7 @@
         },
         {
           "path": "references/customization-options-policy.md",
-          "sha256": "ea0f290eddef99d805257add21556c8fc24e286c1c40031b58f6cb73d6dd2a84"
+          "sha256": "4069dd3f881254bbe818a2a49fc47ac7b5347339cc612b39a19d8c559c43fa62"
         },
         {
           "path": "references/image-spec.md",
